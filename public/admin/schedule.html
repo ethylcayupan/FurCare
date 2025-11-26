@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FurCare - Schedule & Business Hours</title>
+    <link rel="stylesheet" href="css/schedule.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="images/logo.png" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="shortcut icon" type="image/x-icon" href="logo.png" />
+
+</head>
+<body>
+    <div class="delete-modal" id="deleteModal">
+        <div class="modal-backdrop" onclick="closeDeleteModal()"></div>
+        <div class="modal-content">
+            <div class="modal-icon">
+                <i class="fas fa-trash-alt"></i>
+            </div>
+            <h2>Delete Custom Closure?</h2>
+            <p>Are you sure you want to delete this custom closure?</p>
+            <div class="modal-holiday-name" id="deleteHolidayName"></div>
+            <p style="font-size: 0.9rem; color: #ef4444;">This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeDeleteModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="btn-confirm" id="confirmDeleteBtn" onclick="confirmDelete()">
+                    <i class="fas fa-trash-alt"></i> Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <div class="admin-container">
+        <iframe src="sidebar.html" id="sidebarFrame"></iframe>
+        
+        <main class="main-content">
+            <div class="page-header">
+                <h1>Schedule & Business Hours</h1>
+                <p>Set your operating hours and manage your schedule</p>
+            </div>
+
+            <div class="schedule-container">
+                <div class="schedule-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-calendar-alt"></i> Weekly Schedule</h2>
+                        <button class="save-schedule-btn" onclick="saveSchedule()">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+
+                    <div class="quick-actions">
+                        <button class="quick-btn" onclick="setWeekdayHours()">
+                            <i class="fas fa-briefcase"></i> Weekday Hours (9AM - 6PM)
+                        </button>
+                        <button class="quick-btn" onclick="closeWeekends()">
+                            <i class="fas fa-times-circle"></i> Close Weekends
+                        </button>
+                        <button class="quick-btn" onclick="initializeSchedule()">
+                            <i class="fas fa-sync"></i> Initialize Schedule
+                        </button>
+                    </div>
+
+                    <div id="scheduleList">
+                        <div class="loading-state">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading schedule...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="info-card">
+                        <div class="info-section">
+                            <h3><i class="fas fa-info-circle"></i> Quick Info</h3>
+                            <div class="info-item">
+                                <i class="fas fa-clock"></i>
+                                <div>
+                                    <strong>Total Hours:</strong>
+                                    <span id="totalHours">0 hours/week</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-calendar-day"></i>
+                                <div>
+                                    <strong>Open Days:</strong>
+                                    <span id="openDays">0 days</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-door-closed"></i>
+                                <div>
+                                    <strong>Closed Days:</strong>
+                                    <span id="closedDays">0 days</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="todayStatus" style="margin: 15px 0;"></div>
+
+                        <div class="preview-section">
+                            <h3>Schedule Preview</h3>
+                            <div class="preview-hours" id="previewHours"></div>
+                        </div>
+
+                        <div class="holiday-section">
+                            <h4 style="display: flex; justify-content: space-between; align-items: center;">
+                                <span><i class="fas fa-umbrella-beach"></i> Philippine Holidays 🇵🇭</span>
+                                <button class="quick-btn" onclick="initializeHolidays()" style="font-size: 0.8rem; padding: 5px 12px;">
+                                    <i class="fas fa-sync"></i> Load
+                                </button>
+                            </h4>
+                            <ul class="holiday-list" id="holidayList">
+                                <li style="color: #6b7280;"><i class="fas fa-spinner fa-spin"></i> Loading holidays...</li>
+                            </ul>
+                            
+                            <div style="margin-top: 15px; padding: 15px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 12px; border: 2px solid #fbbf24;">
+                                <h5 style="margin: 0 0 12px 0; font-size: 0.95rem; color: #92400e; font-weight: 700;">
+                                    <i class="fas fa-calendar-times"></i> Add Custom Closure
+                                </h5>
+                                <div style="display: flex; flex-direction: column; gap: 10px;">
+                                    <div>
+                                        <label style="display: block; font-size: 0.8rem; color: #78350f; margin-bottom: 4px; font-weight: 600;">Date</label>
+                                        <input type="date" id="customHolidayDate" style="width: 100%; padding: 10px; border: 2px solid #fbbf24; border-radius: 8px; font-size: 0.85rem; background: white;">
+                                    </div>
+                                    <div>
+                                        <label style="display: block; font-size: 0.8rem; color: #78350f; margin-bottom: 4px; font-weight: 600;">Closure Name</label>
+                                        <input type="text" id="customHolidayName" style="width: 100%; padding: 10px; border: 2px solid #fbbf24; border-radius: 8px; font-size: 0.85rem; background: white;">
+                                    </div>
+                                    <div>
+                                        <label style="display: block; font-size: 0.8rem; color: #78350f; margin-bottom: 4px; font-weight: 600;">Reason / Description</label>
+                                        <textarea id="customHolidayReason" rows="3" style="width: 100%; padding: 10px; border: 2px solid #fbbf24; border-radius: 8px; font-size: 0.85rem; resize: vertical; background: white;"></textarea>
+                                        <div style="font-size: 0.75rem; color: #92400e; margin-top: 4px;">
+                                            💡 This will be shown to customers
+                                        </div>
+                                    </div>
+                                    <button onclick="addCustomHoliday()" style="padding: 12px; background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.9rem; box-shadow: 0 4px 6px rgba(139, 92, 246, 0.3); transition: all 0.3s;">
+                                        <i class="fas fa-calendar-plus"></i> Add Custom Closure
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: 10px; padding: 10px; background: #fef3c7; border-radius: 8px; font-size: 0.85rem;">
+                                <i class="fas fa-info-circle" style="color: #f59e0b;"></i>
+                                <strong>Auto-Close:</strong> Store closes on holidays
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const currentPort = window.location.port || '3001';
+        const API_BASE = `http://localhost:${currentPort}/api`;
+        const API_URL = `${API_BASE}/schedule`;
+        const HOLIDAY_API = `${API_BASE}/holidays`;
+
+
+        const daysOfWeek = [
+            { id: 'monday', name: 'Monday', icon: '📅' },
+            { id: 'tuesday', name: 'Tuesday', icon: '📅' },
+            { id: 'wednesday', name: 'Wednesday', icon: '📅' },
+            { id: 'thursday', name: 'Thursday', icon: '📅' },
+            { id: 'friday', name: 'Friday', icon: '📅' },
+            { id: 'saturday', name: 'Saturday', icon: '📆' },
+            { id: 'sunday', name: 'Sunday', icon: '📆' }
+        ];
+
+        let scheduleData = {};
+        let todayHoliday = null; 
+        let deleteHolidayData = null; 
+
+        // Add this at the very top of your script, before loadSchedule()
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in
+            const token = localStorage.getItem('furcare_token');
+            if (!token) {
+                window.location.href = '../index.html'; // Redirect to login
+                return;
+            }
+            
+            loadSchedule();
+            loadUpcomingHolidays();
+            checkTodayHoliday();
+        });
+
+        async function checkTodayHoliday() {
+            try {
+                const today = new Date();
+                const todayString = today.toISOString().split('T')[0];
+                
+                const response = await fetch(`${HOLIDAY_API}/check/${todayString}`);
+                const result = await response.json();
+                
+                if (result.success && result.isHoliday) {
+                    todayHoliday = result.holiday;
+                    displayTodayStatus();
+                } else {
+                    todayHoliday = null;
+                    displayTodayStatus();
+                }
+            } catch (error) {
+                todayHoliday = null;
+            }
+        }
+
+        function displayTodayStatus() {
+            const statusDiv = document.getElementById('todayStatus');
+            
+            if (todayHoliday) {
+                statusDiv.innerHTML = `
+                    <div style="padding: 15px; background: linear-gradient(135deg, #ef4444, #dc2626); border-radius: 12px; color: white; box-shadow: 0 4px 6px rgba(239, 68, 68, 0.3);">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 2rem;"></i>
+                            <div>
+                                <div style="font-size: 1.1rem; font-weight: 700; margin-bottom: 4px;">
+                                    🏖️ STORE CLOSED TODAY
+                                </div>
+                                <div style="font-size: 0.95rem;">
+                                    <strong>${todayHoliday.name}</strong>
+                                </div>
+                                ${todayHoliday.reason ? `
+                                    <div style="font-size: 0.85rem; margin-top: 6px; font-style: italic; opacity: 0.9;">
+                                        "${todayHoliday.reason}"
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const today = new Date();
+                const dayName = daysOfWeek[today.getDay() === 0 ? 6 : today.getDay() - 1].name;
+                const daySchedule = scheduleData[daysOfWeek[today.getDay() === 0 ? 6 : today.getDay() - 1].id];
+                
+                if (daySchedule && daySchedule.isOpen) {
+                    statusDiv.innerHTML = `
+                        <div style="padding: 12px; background: linear-gradient(135deg, #10b981, #059669); border-radius: 12px; color: white; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <i class="fas fa-check-circle" style="font-size: 1.5rem;"></i>
+                                <div>
+                                    <div style="font-size: 0.95rem; font-weight: 700;">
+                                        ✅ STORE OPEN TODAY (${dayName})
+                                    </div>
+                                    <div style="font-size: 0.85rem;">
+                                        ${formatTime(daySchedule.openTime)} - ${formatTime(daySchedule.closeTime)}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    statusDiv.innerHTML = `
+                        <div style="padding: 12px; background: linear-gradient(135deg, #6b7280, #4b5563); border-radius: 12px; color: white;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <i class="fas fa-door-closed" style="font-size: 1.5rem;"></i>
+                                <div style="font-size: 0.95rem; font-weight: 700;">
+                                    🚫 STORE CLOSED TODAY (${dayName})
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+
+        function showInitializeMessage() {
+            document.getElementById('scheduleList').innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-calendar-times"></i>
+                    <h3>No Schedule Found</h3>
+                    <p>Initialize your schedule to get started</p>
+                    <button class="quick-btn" onclick="initializeSchedule()">
+                        <i class="fas fa-plus-circle"></i> Initialize Schedule
+                    </button>
+                </div>
+            `;
+        }
+
+        async function initializeSchedule() {
+            try {
+                showMessage('Initializing schedule in database...', 'info');
+                
+                const response = await fetch(`${API_URL}/initialize`, {
+                    method: 'POST',
+                    headers: getAuthHeaders()
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('Schedule initialized and saved to database!', 'success');
+                    await loadSchedule();
+                } else {
+                    showMessage(result.message || 'Schedule already exists in database', 'info');
+                    await loadSchedule();
+                }
+            } catch (error) {
+                showMessage('Error initializing schedule: ' + error.message, 'error');
+            }
+        }
+
+
+
+
+        function getAuthHeaders() {
+            const token = localStorage.getItem('furcare_token');
+            return {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            };
+        }
+
+        async function loadSchedule() {
+            try {
+                const response = await fetch(API_URL, {
+                    headers: getAuthHeaders()
+                });
+
+                const result = await response.json();
+
+                if (result.success && result.data && result.data.length > 0) {
+                    // Has existing schedule - load it
+                    scheduleData = {};
+                    result.data.forEach(day => {
+                        scheduleData[day.dayOfWeek] = day;
+                    });
+                } else {
+                    // No schedule yet - create default empty schedule for display
+                    scheduleData = {};
+                    daysOfWeek.forEach(day => {
+                        scheduleData[day.id] = {
+                            dayOfWeek: day.id,
+                            isOpen: false,
+                            openTime: '09:00',
+                            closeTime: '18:00',
+                            breakStart: '12:00',
+                            breakEnd: '13:00'
+                        };
+                    });
+                }
+                
+                renderSchedule();
+                displayTodayStatus();
+                
+            } catch (error) {
+                console.error('Error loading schedule:', error);
+                // Show default schedule on error
+                scheduleData = {};
+                daysOfWeek.forEach(day => {
+                    scheduleData[day.id] = {
+                        dayOfWeek: day.id,
+                        isOpen: false,
+                        openTime: '09:00',
+                        closeTime: '18:00',
+                        breakStart: '12:00',
+                        breakEnd: '13:00'
+                    };
+                });
+                renderSchedule();
+                showMessage('Could not load schedule, showing defaults', 'info');
+            }
+        }
+
+
+        function renderSchedule() {
+            const container = document.getElementById('scheduleList');
+            const today = new Date();
+            const todayDayId = daysOfWeek[today.getDay() === 0 ? 6 : today.getDay() - 1].id;
+            
+            container.innerHTML = daysOfWeek.map(day => {
+                const daySchedule = scheduleData[day.id] || {
+                    isOpen: false,
+                    openTime: '09:00',
+                    closeTime: '18:00',
+                    breakStart: '12:00',
+                    breakEnd: '13:00'
+                };
+
+                const isTodayAndHoliday = (day.id === todayDayId && todayHoliday);
+                const highlightClass = isTodayAndHoliday ? 'style="border: 3px solid #ef4444; background: #fee2e2;"' : '';
+
+                return `
+                    <div class="day-schedule ${!daySchedule.isOpen ? 'closed' : ''}" ${highlightClass}>
+                        <div class="day-header">
+                            <div class="day-name">
+                                <span>${day.icon}</span>
+                                <span>${day.name}</span>
+                                ${day.id === todayDayId ? '<span style="background: #3b82f6; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; margin-left: 8px;">TODAY</span>' : ''}
+                                ${isTodayAndHoliday ? '<span style="background: #ef4444; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; margin-left: 4px;">HOLIDAY</span>' : ''}
+                            </div>
+                            <div class="day-toggle">
+                                <span style="font-size: 0.9rem; color: #6b7280;">${daySchedule.isOpen ? 'Open' : 'Closed'}</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" 
+                                           ${daySchedule.isOpen ? 'checked' : ''} 
+                                           onchange="toggleDay('${day.id}')"
+                                           id="toggle-${day.id}">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="time-inputs">
+                            <div class="time-group">
+                                <label>Opening Time</label>
+                                <input type="time" 
+                                       value="${daySchedule.openTime || '09:00'}" 
+                                       ${!daySchedule.isOpen ? 'disabled' : ''}
+                                       onchange="updateTime('${day.id}', 'openTime', this.value)"
+                                       id="open-${day.id}">
+                            </div>
+                            <div class="time-group">
+                                <label>Closing Time</label>
+                                <input type="time" 
+                                       value="${daySchedule.closeTime || '18:00'}" 
+                                       ${!daySchedule.isOpen ? 'disabled' : ''}
+                                       onchange="updateTime('${day.id}', 'closeTime', this.value)"
+                                       id="close-${day.id}">
+                            </div>
+                        </div>
+                        <div class="time-inputs" style="margin-top: 10px;">
+                            <div class="time-group">
+                                <label>Break Start</label>
+                                <input type="time" 
+                                       value="${daySchedule.breakStart || ''}" 
+                                       ${!daySchedule.isOpen ? 'disabled' : ''}
+                                       onchange="updateTime('${day.id}', 'breakStart', this.value)"
+                                       id="breakstart-${day.id}">
+                            </div>
+                            <div class="time-group">
+                                <label>Break End</label>
+                                <input type="time" 
+                                       value="${daySchedule.breakEnd || ''}" 
+                                       ${!daySchedule.isOpen ? 'disabled' : ''}
+                                       onchange="updateTime('${day.id}', 'breakEnd', this.value)"
+                                       id="breakend-${day.id}">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            updateStats();
+            updatePreview();
+        }
+
+        function toggleDay(dayId) {
+            if (!scheduleData[dayId]) {
+                scheduleData[dayId] = {
+                    dayOfWeek: dayId,
+                    isOpen: true,
+                    openTime: '09:00',
+                    closeTime: '18:00',
+                    breakStart: '12:00',
+                    breakEnd: '13:00'
+                };
+            }
+
+            scheduleData[dayId].isOpen = !scheduleData[dayId].isOpen;
+            renderSchedule();
+        }
+
+        function updateTime(dayId, field, value) {
+            if (!scheduleData[dayId]) {
+                scheduleData[dayId] = { 
+                    dayOfWeek: dayId, 
+                    isOpen: true,
+                    openTime: '09:00',
+                    closeTime: '18:00'
+                };
+            }
+            scheduleData[dayId][field] = value || null;
+            updateStats();
+            updatePreview();
+        }
+
+        async function saveSchedule() {
+            try {
+                const saveButton = document.querySelector('.save-schedule-btn');
+                saveButton.disabled = true;
+                saveButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+                for (const day of daysOfWeek) {
+                    const dayData = scheduleData[day.id];
+                    if (!dayData) continue;
+
+                    const updateData = {
+                        isOpen: dayData.isOpen || false,
+                        openTime: dayData.openTime || '09:00',
+                        closeTime: dayData.closeTime || '18:00',
+                        breakStart: dayData.breakStart || null,
+                        breakEnd: dayData.breakEnd || null,
+                        slotDuration: dayData.slotDuration || 60,
+                        maxAppointmentsPerSlot: dayData.maxAppointmentsPerSlot || 5
+                    };
+
+                    const response = await fetch(`${API_URL}/${day.id}`, {
+                        method: 'PUT',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify(updateData)
+                    });
+
+                    const result = await response.json();
+                    if (!result.success) {
+                        throw new Error(`Failed to save ${day.name}`);
+                    }
+                }
+
+                showMessage('Schedule saved successfully!', 'success');
+                await loadSchedule();
+
+                saveButton.disabled = false;
+                saveButton.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+                
+                const saveButton = document.querySelector('.save-schedule-btn');
+                saveButton.disabled = false;
+                saveButton.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+            }
+        }
+
+        function updateStats() {
+            let totalHours = 0;
+            let openDays = 0;
+            
+            Object.values(scheduleData).forEach(day => {
+                if (day.isOpen) {
+                    openDays++;
+                    const start = new Date(`2000-01-01 ${day.openTime}`);
+                    const end = new Date(`2000-01-01 ${day.closeTime}`);
+                    totalHours += (end - start) / (1000 * 60 * 60);
+                }
+            });
+
+            document.getElementById('totalHours').textContent = `${totalHours.toFixed(1)} hours/week`;
+            document.getElementById('openDays').textContent = `${openDays} days`;
+            document.getElementById('closedDays').textContent = `${7 - openDays} days`;
+        }
+
+        function updatePreview() {
+            const preview = document.getElementById('previewHours');
+            const today = new Date();
+            const todayDayId = daysOfWeek[today.getDay() === 0 ? 6 : today.getDay() - 1].id;
+            
+            preview.innerHTML = daysOfWeek.map(day => {
+                const daySchedule = scheduleData[day.id];
+                const isTodayAndHoliday = (day.id === todayDayId && todayHoliday);
+                
+                let hours = 'Closed';
+                let textColor = '#6b7280';
+                
+                if (isTodayAndHoliday) {
+                    hours = `🏖️ CLOSED - ${todayHoliday.name}`;
+                    textColor = '#ef4444';
+                } else if (daySchedule && daySchedule.isOpen) {
+                    hours = `${formatTime(daySchedule.openTime)} - ${formatTime(daySchedule.closeTime)}`;
+                    textColor = '#10b981';
+                    if (daySchedule.breakStart && daySchedule.breakEnd) {
+                        hours += ` <span style="font-size: 0.85em; color: #f59e0b;">(Break: ${formatTime(daySchedule.breakStart)} - ${formatTime(daySchedule.breakEnd)})</span>`;
+                    }
+                }
+                
+                return `
+                    <div class="preview-day" style="${day.id === todayDayId ? 'background: #f3f4f6; font-weight: 600;' : ''}">
+                        <span class="preview-day-name">${day.name}${day.id === todayDayId ? ' (Today)' : ''}</span>
+                        <span class="preview-day-hours" style="color: ${textColor};">${hours}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function formatTime(time) {
+            if (!time) return '';
+            const [hours, minutes] = time.split(':');
+            const hour = parseInt(hours);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const displayHour = hour % 12 || 12;
+            return `${displayHour}:${minutes} ${ampm}`;
+        }
+
+        function setWeekdayHours() {
+            ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'].forEach(dayId => {
+                scheduleData[dayId] = {
+                    dayOfWeek: dayId,
+                    isOpen: true,
+                    openTime: '09:00',
+                    closeTime: '18:00',
+                    breakStart: '12:00',
+                    breakEnd: '13:00',
+                    slotDuration: 60,
+                    maxAppointmentsPerSlot: 5
+                };
+            });
+            renderSchedule();
+            showMessage('Weekday hours set to 9AM - 6PM', 'success');
+        }
+
+        function closeWeekends() {
+            scheduleData.saturday = { 
+                dayOfWeek: 'saturday', 
+                isOpen: false, 
+                openTime: '09:00', 
+                closeTime: '18:00' 
+            };
+            scheduleData.sunday = { 
+                dayOfWeek: 'sunday', 
+                isOpen: false, 
+                openTime: '09:00', 
+                closeTime: '18:00' 
+            };
+            renderSchedule();
+            showMessage('Weekends closed', 'success');
+        }
+
+        async function initializeHolidays() {
+            try {
+                showMessage('Loading Philippine holidays...', 'info');
+                
+                const response = await fetch(`${HOLIDAY_API}/initialize`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    loadUpcomingHolidays();
+                } else {
+                    showMessage(result.message, 'info');
+                    loadUpcomingHolidays();
+                }
+            } catch (error) {
+                showMessage('Error loading holidays', 'error');
+            }
+        }
+
+        async function loadUpcomingHolidays() {
+            try {
+                const response = await fetch(`${HOLIDAY_API}/upcoming`);
+                const result = await response.json();
+                
+                const holidayList = document.getElementById('holidayList');
+                
+                if (result.success && result.data.length > 0) {
+                    holidayList.innerHTML = result.data.map(holiday => {
+                        const date = new Date(holiday.date);
+                        const formattedDate = date.toLocaleDateString('en-PH', { 
+                            month: 'short', 
+                            day: 'numeric',
+                            year: 'numeric'
+                        });
+                        
+                        let badge = '';
+                        if (holiday.type === 'regular') {
+                            badge = '<span style="background: #ef4444; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; margin-left: 8px;">REGULAR</span>';
+                        } else if (holiday.type === 'special') {
+                            badge = '<span style="background: #f59e0b; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; margin-left: 8px;">SPECIAL</span>';
+                        } else if (holiday.type === 'custom') {
+                            badge = '<span style="background: #8b5cf6; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; margin-left: 8px;">CUSTOM</span>';
+                        }
+                        
+                        const reasonText = holiday.reason 
+                            ? `<div style="font-size: 0.75rem; color: #6b7280; margin-left: 20px; margin-top: 4px; font-style: italic;">"${holiday.reason}"</div>`
+                            : '';
+                        
+                        const deleteButton = holiday.type === 'custom' 
+                            ? `<button onclick="event.preventDefault(); deleteHoliday('${holiday._id}', '${holiday.name.replace(/'/g, "\\'")}'); return false;" style="float: right; background: #ef4444; color: white; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.75rem; font-weight: 600; transition: all 0.2s;" onmouseover="this.style.background='#dc2626'" onmouseout="this.style.background='#ef4444'" title="Delete this custom closure">
+                                <i class="fas fa-trash-alt"></i> Delete
+                            </button>`
+                            : '';
+                        
+                        return `
+                            <li style="padding: 8px 0; border-bottom: 1px solid #e5e7eb; position: relative;">
+                                ${deleteButton}
+                                <i class="fas fa-circle" style="color: ${holiday.type === 'regular' ? '#ef4444' : holiday.type === 'special' ? '#f59e0b' : '#8b5cf6'}; font-size: 0.5rem;"></i>
+                                <strong style="color: #1f2937;">${formattedDate}</strong> - ${holiday.name} ${badge}
+                                <div style="font-size: 0.8rem; color: #6b7280; margin-left: 20px; margin-top: 2px;">${holiday.description}</div>
+                                ${reasonText}
+                            </li>
+                        `;
+                    }).join('');
+                } else {
+                    holidayList.innerHTML = `
+                        <li style="color: #6b7280; padding: 12px;">
+                            <i class="fas fa-info-circle"></i> 
+                            No holidays found. Click "Load" to initialize.
+                        </li>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('holidayList').innerHTML = `
+                    <li style="color: #ef4444; padding: 12px;">
+                        <i class="fas fa-exclamation-circle"></i> Error loading holidays
+                    </li>
+                `;
+            }
+        }
+
+        async function addCustomHoliday() {
+            try {
+                const date = document.getElementById('customHolidayDate').value;
+                const name = document.getElementById('customHolidayName').value;
+                const reason = document.getElementById('customHolidayReason').value;
+                
+                if (!date) {
+                    showMessage('Please select a date', 'error');
+                    return;
+                }
+                
+                if (!name) {
+                    showMessage('Please enter a name for the closure', 'error');
+                    return;
+                }
+                
+                const response = await fetch(`${HOLIDAY_API}/custom`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: name,
+                        date: date,
+                        description: `Store closed: ${name}`,
+                        reason: reason || null
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('Custom closure added!', 'success');
+                    
+                    document.getElementById('customHolidayDate').value = '';
+                    document.getElementById('customHolidayName').value = '';
+                    document.getElementById('customHolidayReason').value = '';
+                    
+                    loadUpcomingHolidays();
+                    checkTodayHoliday();
+                } else {
+                    showMessage(result.message || 'Failed to add closure', 'error');
+                }
+            } catch (error) {
+                showMessage('Error adding closure', 'error');
+            }
+        }
+
+        async function deleteHoliday(holidayId, holidayName) {
+            deleteHolidayData = { id: holidayId, name: holidayName };
+            
+            document.getElementById('deleteHolidayName').textContent = `"${holidayName}"`;
+            document.getElementById('deleteModal').classList.add('show');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('show');
+            deleteHolidayData = null;
+        }
+
+        async function confirmDelete() {
+            if (!deleteHolidayData) return;
+            
+            const confirmBtn = document.getElementById('confirmDeleteBtn');
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = '<div class="spinner"></div> Deleting...';
+            
+            try {
+                const response = await fetch(`${HOLIDAY_API}/${deleteHolidayData.id}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('Custom closure deleted!', 'success');
+                    closeDeleteModal();
+                    loadUpcomingHolidays();
+                    checkTodayHoliday();
+                } else {
+                    showMessage(result.message || 'Failed to delete', 'error');
+                }
+            } catch (error) {
+                showMessage('Error deleting closure', 'error');
+            } finally {
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = '<i class="fas fa-trash-alt"></i> Delete';
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebarFrame').classList.toggle('active');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+        }
+
+        function closeSidebar() {
+            document.getElementById('sidebarFrame').classList.remove('active');
+            document.getElementById('sidebarOverlay').classList.remove('active');
+        }
+
+        function showMessage(message, type = 'success') {
+            const messageDiv = document.createElement('div');
+            messageDiv.style.cssText = `
+                position: fixed; top: 20px; right: 20px; z-index: 9999;
+                padding: 15px 25px; border-radius: 12px; color: white;
+                font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                transform: translateX(400px); transition: all 0.3s ease;
+            `;
+            
+            messageDiv.style.background = type === 'success' 
+                ? 'linear-gradient(135deg, #10b981, #059669)' 
+                : type === 'error'
+                ? 'linear-gradient(135deg, #ef4444, #dc2626)'
+                : 'linear-gradient(135deg, #667eea, #764ba2)';
+            
+            const icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+            messageDiv.innerHTML = `<i class="fas ${icon}"></i> ${message}`;
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => messageDiv.style.transform = 'translateX(0)', 100);
+            setTimeout(() => {
+                messageDiv.style.transform = 'translateX(400px)';
+                setTimeout(() => messageDiv.remove(), 300);
+            }, 3000);
+        }
+
+        
+        function logout() {
+    const modal = document.createElement('div');
+    modal.className = 'logout-modal';
+    modal.innerHTML = `
+        <div class="modal-backdrop"></div>
+        <div class="logout-modal-content">
+            <div class="modal-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16,17 21,12 16,7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </div>
+            <h2>Sign Out</h2>
+            <p>Are you sure you want to sign out of FurCare Admin?</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+                <button class="btn-confirm" onclick="confirmLogout()">Sign Out</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+}
+
+function closeLogoutModal() {
+    const modal = document.querySelector('.logout-modal');
+    if (modal) {
+        modal.style.animation = 'modalFadeIn 0.2s ease reverse';
+        setTimeout(() => modal.remove(), 200);
+    }
+}
+
+function confirmLogout() {
+    const modal = document.querySelector('.logout-modal');
+    if (!modal) return;
+    
+    const actions = modal.querySelector('.modal-actions');
+    if (actions) {
+        actions.innerHTML = `
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <span>Signing out...</span>
+            </div>
+        `;
+    }
+    
+    setTimeout(() => {
+        localStorage.removeItem('furcare_token');
+        localStorage.removeItem('furcare_user');
+        sessionStorage.removeItem('furcare_token');
+        sessionStorage.removeItem('furcare_user');
+        window.location.href = '../index.html';
+    }, 800);
+}
+    </script>
+</body>
+</html>

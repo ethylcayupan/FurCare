@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FurCare - Customer Management</title>
+    <link rel="shortcut icon" type="image/x-icon" href="images/logo.png" />
+    <link rel="stylesheet" href="css/customers.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .customer-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            vertical-align: middle;
+        }
+        
+        .badge-vip {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #78350f;
+            box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0%, 100% { box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3); }
+            50% { box-shadow: 0 4px 16px rgba(251, 191, 36, 0.6); }
+        }
+        
+        .badge-active {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+        
+        .badge-new {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+        
+        .customer-name-cell > div {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <div class="admin-container">
+        <iframe src="sidebar.html" id="sidebarFrame"></iframe>
+        
+        <main class="main-content">
+            <div class="page-header">
+                <div class="header-top">
+                    <div>
+                        <h1>Customers</h1>
+                        <p style="color: #6b7280; font-size: 1.1rem; margin-top: 5px;">View and manage customer database</p>
+                    </div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <h3 id="totalCustomers">0</h3>
+                        <p>Total Customers</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3 id="vipCustomers">0</h3>
+                        <p>VIP Customers</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3 id="totalPets">0</h3>
+                        <p>Total Pets</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="search-bar">
+                <i class="fas fa-search" style="color: #667eea; font-size: 1.2rem;"></i>
+                <input type="text" 
+                       class="search-input" 
+                       id="searchInput" 
+                       oninput="searchCustomers()"
+                       placeholder="Search customers by name, email, phone, or pet...">
+            </div>
+
+            <div class="customers-grid" id="customersGrid">
+            </div>
+        </main>
+    </div>
+
+    <div id="viewCustomerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Customer Details</h3>
+                <span class="close" onclick="closeViewModal()">&times;</span>
+            </div>
+            
+            <div class="customer-details-container">
+                <div class="details-section">
+                    <h4><i class="fas fa-user"></i> Personal Information</h4>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <label>Full Name:</label>
+                            <p id="viewFullName">-</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Email:</label>
+                            <p id="viewEmail">-</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Phone:</label>
+                            <p id="viewPhone">-</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Member Since:</label>
+                            <p id="viewJoinDate">-</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Total Visits:</label>
+                            <p id="viewVisits">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="details-section">
+                    <h4><i class="fas fa-paw"></i> Pets</h4>
+                    <div id="viewPetsList" class="pets-list-view">
+                    </div>
+                </div>
+
+                <div class="details-section">
+                    <h4><i class="fas fa-calendar-check"></i> Recent Appointments</h4>
+                    <div id="viewAppointmentsList" class="appointments-list-view">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeViewModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    let customers = [];
+    let filteredCustomers = [];
+
+    const API_URL = 'http://localhost:3001/api';
+
+    document.addEventListener('DOMContentLoaded', function() {
+        loadCustomers();
+    });
+
+    async function loadCustomers() {
+        try {
+            const response = await fetch(`${API_URL}/auth/customers`);
+            const data = await response.json();
+
+            if (data.success) {
+                const token = localStorage.getItem('furcare_token');
+                
+                const customerPromises = data.customers.map(async (customer) => {
+                    let visits = 0;
+                    let pets = [];
+                    
+                    try {
+                        const [appointmentsResponse, petsResponse] = await Promise.all([
+                            fetch(`${API_URL}/appointments/user/${customer._id}`, {
+                                headers: { 'Authorization': `Bearer ${token}` }
+                            }),
+                            fetch(`${API_URL}/pets/owner/${customer._id}`, {
+                                headers: { 'Authorization': `Bearer ${token}` }
+                            })
+                        ]);
+                        
+                        const appointmentsData = await appointmentsResponse.json();
+                        if (appointmentsData.success && appointmentsData.data) {
+                            visits = appointmentsData.data.filter(apt => apt.status === 'completed').length;
+                        }
+                        
+                        const petsData = await petsResponse.json();
+                        if (petsData.success && petsData.pets) {
+                            pets = petsData.pets.map(pet => ({
+                                id: pet._id,
+                                name: pet.name,
+                                type: pet.type,
+                                breed: pet.breed || 'Unknown',
+                                age: pet.age || 'Unknown'
+                            }));
+                        }
+                    } catch (error) {
+                    }
+
+                    return {
+                        id: customer._id,
+                        firstName: customer.firstName,
+                        lastName: customer.lastName,
+                        email: customer.email,
+                        phone: customer.phone,
+                        notes: customer.notes || '',
+                        pets: pets,
+                        visits: visits,
+                        joinDate: customer.createdAt
+                    };
+                });
+
+                customers = await Promise.all(customerPromises);
+                filteredCustomers = [...customers];
+                renderCustomers();
+                updateStats();
+            } else {
+                showMessage('Failed to load customers', 'error');
+            }
+        } catch (error) {
+            showMessage('Error connecting to server', 'error');
+        }
+    }
+
+    function getCustomerBadge(customer) {
+        const now = new Date();
+        const joinDate = new Date(customer.joinDate);
+        const daysSinceJoin = Math.floor((now - joinDate) / (1000 * 60 * 60 * 24));
+        
+        // VIP: 10+ visits
+        if (customer.visits >= 10) {
+            return '<span class="customer-badge badge-vip">👑 VIP</span>';
+        }
+        
+        // Active: 3+ visits
+        if (customer.visits >= 3) {
+            return '<span class="customer-badge badge-active">🔥 ACTIVE</span>';
+        }
+        
+        // New: Joined within last 30 days
+        if (daysSinceJoin <= 30) {
+            return '<span class="customer-badge badge-new">✨ NEW</span>';
+        }
+        
+        return '';
+    }
+
+    function renderCustomers() {
+        const grid = document.getElementById('customersGrid');
+        
+        if (filteredCustomers.length === 0) {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-user-friends"></i>
+                    <h3>No Customers Found</h3>
+                    <p>No customer records available</p>
+                </div>
+            `;
+            return;
+        }
+
+        grid.innerHTML = `
+            <div class="table-wrapper">
+                <table class="customers-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Pets</th>
+                            <th>Visits</th>
+                            <th>Join Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${filteredCustomers.map((customer, index) => {
+                            const joinDate = new Date(customer.joinDate).toLocaleDateString('en-US', {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric'
+                            });
+                            
+                            return `
+                                <tr>
+                                    <td data-label="#">${index + 1}</td>
+                                    <td data-label="Name">
+                                        <div class="customer-name-cell">
+                                            <div class="customer-avatar-small">${(customer.firstName[0] + customer.lastName[0]).toUpperCase()}</div>
+                                            <div>
+                                                <strong>${customer.firstName} ${customer.lastName}</strong>
+                                                ${getCustomerBadge(customer)}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td data-label="Email">${customer.email}</td>
+                                    <td data-label="Phone">${customer.phone}</td>
+                                    <td data-label="Pets">
+                                        ${customer.pets && customer.pets.length > 0 ? `
+                                            <div class="pets-cell">
+                                                ${customer.pets.slice(0, 2).map(pet => `
+                                                    <span class="pet-badge">${getPetIcon(pet.type)} ${pet.name}</span>
+                                                `).join('')}
+                                                ${customer.pets.length > 2 ? `<span class="more-pets">+${customer.pets.length - 2} more</span>` : ''}
+                                            </div>
+                                        ` : '<span style="color: #9ca3af;">No pets</span>'}
+                                    </td>
+                                    <td data-label="Visits">
+                                        <span class="visits-badge">${customer.visits || 0}</span>
+                                    </td>
+                                    <td data-label="Join Date">${joinDate}</td>
+                                    <td data-label="Actions">
+                                        <div class="action-buttons">
+                                            <button class="btn-icon view" onclick='viewCustomer(${JSON.stringify(customer).replace(/'/g, "&apos;")})' title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    function getPetIcon(type) {
+        const icons = {
+            'dog': '🐕',
+            'cat': '🐈',
+            'bird': '🐦',
+            'rabbit': '🐰',
+            'other': '🐾'
+        };
+        return icons[type.toLowerCase()] || '🐾';
+    }
+
+    function updateStats() {
+        const totalPets = customers.reduce((sum, c) => sum + (c.pets?.length || 0), 0);
+        const vipCustomers = customers.filter(c => c.visits >= 10).length;
+
+        document.getElementById('totalCustomers').textContent = customers.length;
+        document.getElementById('vipCustomers').textContent = vipCustomers;
+        document.getElementById('totalPets').textContent = totalPets;
+    }
+
+    function searchCustomers() {
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        
+        filteredCustomers = customers.filter(customer => {
+            const fullName = `${customer.firstName} ${customer.lastName}`.toLowerCase();
+            const email = customer.email.toLowerCase();
+            const phone = customer.phone.toLowerCase();
+            const pets = customer.pets ? customer.pets.map(p => p.name.toLowerCase()).join(' ') : '';
+            
+            return fullName.includes(search) || 
+                   email.includes(search) || 
+                   phone.includes(search) ||
+                   pets.includes(search);
+        });
+
+        renderCustomers();
+    }
+
+    async function viewCustomer(customer) {
+        document.getElementById('viewFullName').textContent = `${customer.firstName} ${customer.lastName}`;
+        document.getElementById('viewEmail').textContent = customer.email;
+        document.getElementById('viewPhone').textContent = customer.phone;
+        document.getElementById('viewJoinDate').textContent = new Date(customer.joinDate).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+        document.getElementById('viewVisits').textContent = `${customer.visits || 0} appointments completed`;
+        
+        const petsContainer = document.getElementById('viewPetsList');
+        if (customer.pets && customer.pets.length > 0) {
+            petsContainer.innerHTML = customer.pets.map(pet => `
+                <div class="pet-card-view">
+                    <div class="pet-icon">${getPetIcon(pet.type)}</div>
+                    <div class="pet-info">
+                        <h5>${pet.name}</h5>
+                        <p>Type: ${pet.type.charAt(0).toUpperCase() + pet.type.slice(1)}</p>
+                        <p>Breed: ${pet.breed}</p>
+                        <p>Age: ${pet.age}</p>
+                    </div>
+                </div>
+            `).join('');
+        } else {
+            petsContainer.innerHTML = '<p class="no-data">No pets registered</p>';
+        }
+
+        try {
+            const token = localStorage.getItem('furcare_token');
+            const response = await fetch(`${API_URL}/appointments/user/${customer.id}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            const data = await response.json();
+
+            const appointmentsContainer = document.getElementById('viewAppointmentsList');
+            if (data.success && data.data && data.data.length > 0) {
+                const recentAppointments = data.data.slice(0, 5);
+                appointmentsContainer.innerHTML = recentAppointments.map(apt => {
+                    const statusColors = {
+                        'completed': '#10b981',
+                        'confirmed': '#3b82f6',
+                        'pending': '#f59e0b',
+                        'cancelled': '#ef4444'
+                    };
+                    return `
+                        <div class="appointment-card-view">
+                            <div class="apt-date">
+                                ${new Date(apt.appointmentDate).toLocaleDateString('en-US', {
+                                    month: 'short',
+                                    day: 'numeric',
+                                    year: 'numeric'
+                                })}
+                            </div>
+                            <div class="apt-details">
+                                <strong>${apt.service.serviceName}</strong>
+                                <p>Pet: ${apt.pet.name}</p>
+                                <span class="status-badge" style="background: ${statusColors[apt.status]}">${apt.status.toUpperCase()}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                appointmentsContainer.innerHTML = '<p class="no-data">No appointments found</p>';
+            }
+        } catch (error) {
+            document.getElementById('viewAppointmentsList').innerHTML = '<p class="no-data">Error loading appointments</p>';
+        }
+
+        document.getElementById('viewCustomerModal').style.display = 'block';
+    }
+
+    function closeViewModal() {
+        document.getElementById('viewCustomerModal').style.display = 'none';
+    }
+
+    function toggleSidebar() {
+        const iframe = document.getElementById('sidebarFrame');
+        const overlay = document.getElementById('sidebarOverlay');
+        iframe.classList.toggle('active');
+        overlay.classList.toggle('active');
+    }
+
+    function closeSidebar() {
+        const iframe = document.getElementById('sidebarFrame');
+        const overlay = document.getElementById('sidebarOverlay');
+        iframe.classList.remove('active');
+        overlay.classList.remove('active');
+    }
+
+    function showMessage(message, type = 'success') {
+        const messageDiv = document.createElement('div');
+        messageDiv.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            padding: 15px 25px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+        `;
+        
+        if (type === 'success') {
+            messageDiv.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+        } else if (type === 'error') {
+            messageDiv.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+        }
+        
+        messageDiv.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}-circle"></i> ${message}`;
+        document.body.appendChild(messageDiv);
+        
+        setTimeout(() => messageDiv.style.transform = 'translateX(0)', 100);
+        setTimeout(() => {
+            messageDiv.style.transform = 'translateX(400px)';
+            setTimeout(() => messageDiv.remove(), 300);
+        }, 3000);
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('viewCustomerModal');
+        if (event.target === modal) {
+            closeViewModal();
+        }
+    }
+
+    function logout() {
+        const modal = document.createElement('div');
+        modal.className = 'logout-modal';
+        modal.innerHTML = `
+            <div class="modal-backdrop"></div>
+            <div class="modal-content">
+                <div class="modal-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16,17 21,12 16,7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                </div>
+                <h2>Sign Out</h2>
+                <p>Are you sure you want to sign out of FurCare Admin?</p>
+                <div class="modal-actions">
+                    <button class="btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+                    <button class="btn-confirm" onclick="confirmLogout()">Sign Out</button>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+        modal.querySelector('.modal-backdrop').onclick = closeLogoutModal;
+    }
+
+    function closeLogoutModal() {
+        const modal = document.querySelector('.logout-modal');
+        if (modal) {
+            modal.style.animation = 'modalFadeIn 0.2s ease reverse';
+            setTimeout(() => modal.remove(), 200);
+        }
+    }
+
+    function confirmLogout() {
+        const modal = document.querySelector('.logout-modal');
+        const actions = modal.querySelector('.modal-actions');
+        
+        actions.innerHTML = `
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <span>Signing out...</span>
+            </div>
+        `;
+        
+        setTimeout(() => {
+            localStorage.removeItem('furcare_token');
+            localStorage.removeItem('furcare_user');
+            sessionStorage.removeItem('furcare_token');
+            sessionStorage.removeItem('furcare_user');
+            window.location.href = '../index.html';
+        }, 800);
+    }
+</script>
+</body>
+</html>

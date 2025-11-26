@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FurCare - Reports & Analytics</title>
+    <link rel="stylesheet" href="css/reports.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="images/logo.png" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <div class="admin-container">
+        <iframe src="sidebar.html" id="sidebarFrame"></iframe>
+        
+        <main class="main-content">
+            <div class="page-header">
+                <div class="header-top">
+                    <div>
+                        <h1>Reports & Analytics</h1>
+                        <p style="color: #6b7280; font-size: 1.1rem; margin-top: 5px;">Track your business performance</p>
+                    </div>
+                    <div class="date-filter">
+                        <select id="periodFilter" onchange="updateReports()">
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month" selected>This Month</option>
+                            <option value="year">This Year</option>
+                            <option value="custom">Custom Range</option>
+                        </select>
+                        <button class="export-btn" onclick="exportReport()">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon revenue">
+                        <i class="fas fa-peso-sign"></i>
+                    </div>
+                    <div class="stat-value" id="totalRevenue">₱0</div>
+                    <div class="stat-label">Total Revenue</div>
+                    <div class="stat-trend up" id="revenueTrend">
+                        <i class="fas fa-arrow-up"></i> +0% from last period
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon appointments">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-value" id="totalAppointments">0</div>
+                    <div class="stat-label">Total Appointments</div>
+                    <div class="stat-trend up" id="appointmentsTrend">
+                        <i class="fas fa-arrow-up"></i> +0% from last period
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon customers">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-value" id="newCustomers">0</div>
+                    <div class="stat-label">New Customers</div>
+                    <div class="stat-trend up" id="customersTrend">
+                        <i class="fas fa-arrow-up"></i> +0% from last period
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon growth">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-value" id="avgRevenue">₱0</div>
+                    <div class="stat-label">Average per Booking</div>
+                    <div class="stat-trend up" id="avgTrend">
+                        <i class="fas fa-arrow-up"></i> +0% from last period
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-container">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-bar"></i> Revenue Trend</h3>
+                    </div>
+                    <div class="chart-body">
+                        <div class="bar-chart" id="revenueChart">
+                            <p style="text-align:center;color:#6b7280;">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-cut"></i> Top Services</h3>
+                    </div>
+                    <div class="chart-body">
+                        <div class="service-list" id="topServices">
+                            <p style="text-align:center;color:#6b7280;">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rankings -->
+            <div class="tables-container">
+                <div class="table-card">
+                    <h3><i class="fas fa-trophy"></i> Top Customers</h3>
+                    <div class="ranking-list" id="topCustomers">
+                        <p style="text-align:center;color:#6b7280;">Loading...</p>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <h3><i class="fas fa-star"></i> Top Groomers</h3>
+                    <div class="ranking-list" id="topGroomers">
+                        <p style="text-align:center;color:#6b7280;">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3001/api';
+        let currentPeriod = 'month';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+        });
+
+        function checkAuth() {
+            const token = localStorage.getItem('token') || localStorage.getItem('furcare_token');
+            const user = JSON.parse(localStorage.getItem('user') || localStorage.getItem('furcare_user') || '{}');
+
+            console.log('🔑 Auth Check:', { 
+                hasToken: !!token, 
+                userType: user.userType
+            });
+
+            if (!token) {
+                console.error('❌ No token found, redirecting to login');
+                window.location.href = '../loginreg.html';
+                return;
+            }
+
+            if (user.userType !== 'admin') {
+                console.error('❌ Not admin user, redirecting');
+                alert('Access denied. Admin only.');
+                window.location.href = '../index.html';
+                return;
+            }
+
+            updateReports();
+        }
+
+        async function updateReports() {
+            try {
+                showLoading();
+                
+                const period = document.getElementById('periodFilter').value;
+                currentPeriod = period;
+                
+                const token = localStorage.getItem('token') || 
+                             localStorage.getItem('furcare_token') ||
+                             sessionStorage.getItem('token') ||
+                             sessionStorage.getItem('furcare_token');
+
+                if (!token) {
+                    throw new Error('No authentication token found');
+                }
+
+                console.log('📊 Fetching analytics for period:', period);
+                
+                const response = await fetch(`${API_URL}/reports/analytics?period=${period}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                console.log('📡 Response status:', response.status);
+
+                if (response.status === 401) {
+                    console.error('❌ Unauthorized - Token expired');
+                    alert('Session expired. Please login again.');
+                    localStorage.clear();
+                    sessionStorage.clear();
+                    window.location.href = '../loginreg.html';
+                    return;
+                }
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.message || 'Failed to fetch analytics');
+                }
+
+                const result = await response.json();
+                console.log('✅ Analytics data received:', result);
+                
+                if (result.success) {
+                    renderAnalytics(result.data);
+                } else {
+                    showMessage(result.message || 'Failed to load analytics', 'error');
+                }
+
+            } catch (error) {
+                console.error('❌ Error loading analytics:', error);
+                showMessage('Error: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function renderAnalytics(data) {
+            document.getElementById('totalRevenue').textContent = 
+                `₱${data.keyMetrics.totalRevenue.toLocaleString()}`;
+            
+            document.getElementById('totalAppointments').textContent = 
+                data.keyMetrics.totalAppointments;
+            
+            document.getElementById('newCustomers').textContent = 
+                data.keyMetrics.newCustomers;
+            
+            document.getElementById('avgRevenue').textContent = 
+                `₱${data.keyMetrics.avgRevenue.toLocaleString()}`;
+
+            const revenueTrend = data.keyMetrics.trends.revenue;
+            const revenueTrendEl = document.getElementById('revenueTrend');
+            revenueTrendEl.className = `stat-trend ${revenueTrend.direction}`;
+            revenueTrendEl.innerHTML = `
+                <i class="fas fa-arrow-${revenueTrend.direction === 'up' ? 'up' : 'down'}"></i> 
+                ${revenueTrend.direction === 'up' ? '+' : ''}${revenueTrend.value}% from last period
+            `;
+
+            const aptTrend = data.keyMetrics.trends.appointments;
+            const aptTrendEl = document.getElementById('appointmentsTrend');
+            aptTrendEl.className = `stat-trend ${aptTrend.direction}`;
+            aptTrendEl.innerHTML = `
+                <i class="fas fa-arrow-${aptTrend.direction === 'up' ? 'up' : 'down'}"></i> 
+                ${aptTrend.direction === 'up' ? '+' : ''}${aptTrend.value}% from last period
+            `;
+
+            renderRevenueChart(data.monthlyData);
+            renderTopServices(data.topServices);
+            renderTopCustomers(data.topCustomers);
+            renderTopGroomers(data.topGroomers);
+        }
+
+        function renderRevenueChart(monthlyData) {
+            const chart = document.getElementById('revenueChart');
+            
+            if (!monthlyData || monthlyData.length === 0) {
+                chart.innerHTML = '<p style="text-align:center;color:#6b7280;">No data available</p>';
+                return;
+            }
+
+            const maxRevenue = Math.max(...monthlyData.map(m => m.revenue));
+            
+            chart.innerHTML = monthlyData.map(data => {
+                const height = maxRevenue > 0 ? (data.revenue / maxRevenue) * 100 : 0;
+                return `
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                        <div class="bar" style="height: ${height}%;" title="${data.month}: ₱${data.revenue.toLocaleString()}">
+                            <span class="bar-value">₱${(data.revenue / 1000).toFixed(0)}k</span>
+                        </div>
+                        <div class="bar-label">${data.month}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTopServices(services) {
+            const container = document.getElementById('topServices');
+            
+            if (!services || services.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:#6b7280;">No services data</p>';
+                return;
+            }
+
+            container.innerHTML = services.map(service => `
+                <div class="service-item">
+                    <div class="service-info">
+                        <span class="service-icon">${service.icon}</span>
+                        <div class="service-details">
+                            <h4>${service.name}</h4>
+                            <p>₱${service.revenue.toLocaleString()} revenue</p>
+                        </div>
+                    </div>
+                    <div class="service-count">${service.count}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderTopCustomers(customers) {
+            const container = document.getElementById('topCustomers');
+            
+            if (!customers || customers.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:#6b7280;">No customer data</p>';
+                return;
+            }
+
+            container.innerHTML = customers.map((customer, index) => {
+                let rankClass = '';
+                if (index === 0) rankClass = 'gold';
+                else if (index === 1) rankClass = 'silver';
+                else if (index === 2) rankClass = 'bronze';
+                
+                return `
+                    <div class="ranking-item">
+                        <div class="rank-number ${rankClass}">${index + 1}</div>
+                        <div class="rank-info">
+                            <h4>${customer.name}</h4>
+                            <p>${customer.visits} visits</p>
+                        </div>
+                        <div class="rank-value">₱${customer.spent.toLocaleString()}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderTopGroomers(groomers) {
+            const container = document.getElementById('topGroomers');
+            
+            if (!groomers || groomers.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:#6b7280;">No groomer data</p>';
+                return;
+            }
+
+            container.innerHTML = groomers.map((groomer, index) => {
+                let rankClass = '';
+                if (index === 0) rankClass = 'gold';
+                else if (index === 1) rankClass = 'silver';
+                else if (index === 2) rankClass = 'bronze';
+                
+                return `
+                    <div class="ranking-item">
+                        <div class="rank-number ${rankClass}">${index + 1}</div>
+                        <div class="rank-info">
+                            <h4>${groomer.name}</h4>
+                            <p>⭐ ${groomer.rating} rating</p>
+                        </div>
+                        <div class="rank-value">${groomer.appointments}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showLoading() {
+            document.body.style.cursor = 'wait';
+        }
+
+        function hideLoading() {
+            document.body.style.cursor = 'default';
+        }
+
+        function exportReport() {
+            showMessage('Export feature coming soon!', 'info');
+        }
+
+        function toggleSidebar() {
+            const iframe = document.getElementById('sidebarFrame');
+            const overlay = document.getElementById('sidebarOverlay');
+            iframe.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function closeSidebar() {
+            const iframe = document.getElementById('sidebarFrame');
+            const overlay = document.getElementById('sidebarOverlay');
+            iframe.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        function showMessage(message, type = 'success') {
+            const messageDiv = document.createElement('div');
+            messageDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                padding: 15px 25px;
+                border-radius: 12px;
+                color: white;
+                font-weight: 600;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+                transform: translateX(400px);
+                transition: all 0.3s ease;
+            `;
+            
+            if (type === 'success') {
+                messageDiv.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+            } else if (type === 'error') {
+                messageDiv.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+            } else {
+                messageDiv.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+            }
+            
+            messageDiv.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => messageDiv.style.transform = 'translateX(0)', 100);
+            setTimeout(() => {
+                messageDiv.style.transform = 'translateX(400px)';
+                setTimeout(() => messageDiv.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

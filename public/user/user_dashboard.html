@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - FurCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/user_dashboard.css">
+    <link rel="shortcut icon" type="image/x-icon" href="logo.png" />
+
+</head>
+<body>
+    <div class="main-content">
+        <div class="welcome-banner">
+            <h1 id="welcomeMessage">Welcome back!</h1>
+            <p>Manage your pet grooming appointments and services</p>
+        </div>
+
+        <div class="birthday-section" id="birthdaySection" style="display: none;">
+            <h2>
+                <i class="fas fa-birthday-cake"></i>
+                Pet Birthday Reminders 🎉
+            </h2>
+            <div class="birthday-cards-container" id="birthdayCards">
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Appointments</h3>
+                <div class="stat-value" id="totalAppointments">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <h3>Upcoming</h3>
+                <div class="stat-value" id="upcomingAppointments">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <h3>Completed</h3>
+                <div class="stat-value" id="completedAppointments">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+            </div>
+            <div class="stat-card">
+                <h3>My Pets</h3>
+                <div class="stat-value" id="totalPets">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="content-section">
+                <h2><i class="fas fa-calendar-check"></i> Upcoming Appointments</h2>
+                <div id="appointmentsList">
+                    <div class="no-data">
+                        <i class="fas fa-spinner fa-spin"></i> Loading appointments...
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn-primary" onclick="goToBooking()">
+                        <i class="fas fa-calendar-plus"></i> Book New Appointment
+                    </button>
+                    <button class="btn-secondary" onclick="viewAllAppointments()">
+                        View All
+                    </button>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <h2><i class="fas fa-paw"></i> My Pets</h2>
+                <div id="petsList">
+                    <div class="no-data">
+                        <i class="fas fa-spinner fa-spin"></i> Loading pets...
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="addPet()" style="width: 100%; justify-content: center; margin-top: 15px;">
+                    <i class="fas fa-plus"></i> Add New Pet
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="header.js"></script>
+    <script>
+        const API_URL = 'http://localhost:3001/api';
+        let currentUser = null;
+
+        loadNavigationHeader('dashboard');
+
+        async function checkAuth() {
+            const token = localStorage.getItem('furcare_token');
+            
+            if (!token) {
+                window.location.href = '../loginreg.html';
+                return null;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/auth/me`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentUser = data.user;
+                    
+                    if (currentUser.userType !== 'user') {
+                        window.location.href = '../admin/admin_dashboard.html';
+                        return null;
+                    }
+
+                    return currentUser;
+                } else {
+                    localStorage.removeItem('furcare_token');
+                    localStorage.removeItem('furcare_user');
+                    window.location.href = '../loginreg.html';
+                    return null;
+                }
+            } catch (error) {
+                window.location.href = '../loginreg.html';
+                return null;
+            }
+        }
+
+        function getBirthdayInfo(birthday) {
+            if (!birthday) return null;
+
+            const today = new Date();
+            const birthDate = new Date(birthday);
+            
+            const thisYearBirthday = new Date(today.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+            
+            const diffTime = thisYearBirthday - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            let age = today.getFullYear() - birthDate.getFullYear();
+            if (today < thisYearBirthday) {
+                age--;
+            }
+
+            return {
+                date: birthDate,
+                thisYearBirthday: thisYearBirthday,
+                daysUntil: diffDays,
+                age: age,
+                nextAge: age + 1
+            };
+        }
+
+        function getBirthdayCategory(daysUntil) {
+            if (daysUntil === 0) return 'today';
+            if (daysUntil > 0 && daysUntil <= 7) return 'this-week';
+            if (daysUntil > 7 && daysUntil <= 30) return 'this-month';
+            if (daysUntil < 0 && daysUntil >= -30) return 'recent';
+            return null;
+        }
+
+        function getBirthdayMessage(daysUntil, age, nextAge) {
+            if (daysUntil === 0) {
+                return `🎉 Today! Turning ${nextAge} years old`;
+            } else if (daysUntil === 1) {
+                return `Tomorrow! Will be ${nextAge} years old`;
+            } else if (daysUntil > 0 && daysUntil <= 7) {
+                return `In ${daysUntil} days - Will be ${nextAge} years old`;
+            } else if (daysUntil > 7 && daysUntil <= 30) {
+                return `In ${daysUntil} days - Will be ${nextAge} years old`;
+            } else if (daysUntil === -1) {
+                return `Yesterday - Turned ${nextAge} years old`;
+            } else if (daysUntil < 0 && daysUntil >= -30) {
+                return `${Math.abs(daysUntil)} days ago - Turned ${nextAge} years old`;
+            }
+            return '';
+        }
+
+        async function loadBirthdayReminders(pets) {
+            const birthdaySection = document.getElementById('birthdaySection');
+            const birthdayCards = document.getElementById('birthdayCards');
+
+            if (!pets || pets.length === 0) {
+                birthdaySection.style.display = 'none';
+                return;
+            }
+
+            const upcomingBirthdays = [];
+
+            pets.forEach(pet => {
+                if (pet.birthday) {
+                    const info = getBirthdayInfo(pet.birthday);
+                    if (info) {
+                        const category = getBirthdayCategory(info.daysUntil);
+                        if (category) {
+                            upcomingBirthdays.push({
+                                pet: pet,
+                                info: info,
+                                category: category
+                            });
+                        }
+                    }
+                }
+            });
+
+            if (upcomingBirthdays.length === 0) {
+                birthdaySection.style.display = 'none';
+                return;
+            }
+
+            upcomingBirthdays.sort((a, b) => {
+                if (a.info.daysUntil >= 0 && b.info.daysUntil >= 0) {
+                    return a.info.daysUntil - b.info.daysUntil;
+                }
+                if (a.info.daysUntil < 0 && b.info.daysUntil < 0) {
+                    return b.info.daysUntil - a.info.daysUntil;
+                }
+                return b.info.daysUntil - a.info.daysUntil;
+            });
+
+            birthdaySection.style.display = 'block';
+
+            birthdayCards.innerHTML = upcomingBirthdays.map(item => {
+                const petIcon = item.pet.type === 'dog' ? '🐕' : 
+                               item.pet.type === 'cat' ? '🐱' : '🐾';
+                
+                const message = getBirthdayMessage(item.info.daysUntil, item.info.age, item.info.nextAge);
+                const badgeText = item.category === 'today' ? '🎂 TODAY!' :
+                                 item.category === 'this-week' ? 'This Week' :
+                                 item.category === 'this-month' ? 'This Month' :
+                                 item.category === 'recent' ? 'Recent' : '';
+
+                const formattedDate = item.info.thisYearBirthday.toLocaleDateString('en-US', {
+                    month: 'long',
+                    day: 'numeric'
+                });
+                
+                const isDiscountEligible = item.info.daysUntil >= -3 && item.info.daysUntil <= 3;
+                
+                return `
+                    <div class="birthday-card">
+                        <div class="birthday-icon">${petIcon}</div>
+                        <div class="birthday-info">
+                            <h3>${item.pet.name}</h3>
+                            <p>${message}</p>
+                            <p style="opacity: 0.8; margin-top: 5px;">
+                                <i class="fas fa-calendar"></i> ${formattedDate}
+                            </p>
+                            ${isDiscountEligible ? `
+                                <div style="background: linear-gradient(135deg, #fbbf24, #f59e0b); 
+                                            color: white; padding: 8px 12px; border-radius: 8px; 
+                                            margin-top: 10px; font-weight: 600; font-size: 13px;
+                                            text-align: center;">
+                                    🎁 30% Birthday Discount Available!
+                                </div>
+                            ` : ''}
+                            <span class="birthday-badge ${item.category}">${badgeText}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const hasTodayBirthday = upcomingBirthdays.some(item => item.category === 'today');
+            if (hasTodayBirthday) {
+                createConfetti();
+            }
+        }
+
+        function createConfetti() {
+            const colors = ['#fbbf24', '#f472b6', '#60a5fa', '#34d399', '#a78bfa'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 3 + 's';
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    document.body.appendChild(confetti);
+
+                    setTimeout(() => confetti.remove(), 5000);
+                }, i * 100);
+            }
+        }
+
+        async function loadUserData() {
+            const user = await checkAuth();
+            if (!user) return;
+
+            const fullName = `${user.firstName} ${user.lastName}`;
+            document.getElementById('welcomeMessage').textContent = `Welcome back, ${user.firstName}!`;
+
+            await Promise.all([
+                loadAppointments(user._id),
+                loadPets(user._id)
+            ]);
+        }
+
+        async function loadAppointments(userId) {
+            try {
+                const token = localStorage.getItem('furcare_token');
+                const response = await fetch(`${API_URL}/appointments/user/${userId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+                const appointmentsList = document.getElementById('appointmentsList');
+
+                if (!data.success || !data.data || data.data.length === 0) {
+                    appointmentsList.innerHTML = '<div class="no-data"><p>No appointments yet. Book your first appointment!</p></div>';
+                    document.getElementById('totalAppointments').textContent = '0';
+                    document.getElementById('upcomingAppointments').textContent = '0';
+                    document.getElementById('completedAppointments').textContent = '0';
+                    return;
+                }
+
+                const appointments = data.data;
+                
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                const upcomingAppts = appointments.filter(a => {
+                    const apptDate = new Date(a.appointmentDate);
+                    return apptDate >= today && (a.status === 'pending' || a.status === 'confirmed');
+                }).slice(0, 3);
+
+                if (upcomingAppts.length === 0) {
+                    appointmentsList.innerHTML = '<div class="no-data"><p>No upcoming appointments</p></div>';
+                } else {
+                    appointmentsList.innerHTML = upcomingAppts.map(apt => {
+                        const apptDate = new Date(apt.appointmentDate);
+                        const formattedDate = apptDate.toLocaleDateString('en-US', { 
+                            year: 'numeric', 
+                            month: 'long', 
+                            day: 'numeric' 
+                        });
+                        
+                        const serviceName = apt.service?.serviceName || 'Service';
+                        const petName = apt.pet?.name || 'N/A';
+                        const staffName = apt.staff ? `${apt.staff.firstName} ${apt.staff.lastName}` : 'To be assigned';
+                        
+                        return `
+                            <div class="appointment-card">
+                                <h4>${serviceName}</h4>
+                                <p><i class="fas fa-paw"></i> Pet: ${petName}</p>
+                                <p><i class="fas fa-calendar"></i> ${formattedDate} at ${apt.startTime}</p>
+                                <p><i class="fas fa-user"></i> Groomer: ${staffName}</p>
+                                <p><span class="status-badge status-${apt.status}">${apt.status}</span></p>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                const upcomingCount = appointments.filter(a => {
+                    const apptDate = new Date(a.appointmentDate);
+                    return apptDate >= today && (a.status === 'pending' || a.status === 'confirmed');
+                }).length;
+
+                const completedCount = appointments.filter(a => 
+                    a.status === 'completed'
+                ).length;
+
+                document.getElementById('totalAppointments').textContent = appointments.length;
+                document.getElementById('upcomingAppointments').textContent = upcomingCount;
+                document.getElementById('completedAppointments').textContent = completedCount;
+
+            } catch (error) {
+                document.getElementById('appointmentsList').innerHTML = 
+                    '<div class="no-data"><p style="color: #ef4444;">Error loading appointments</p></div>';
+                document.getElementById('totalAppointments').textContent = '0';
+                document.getElementById('upcomingAppointments').textContent = '0';
+                document.getElementById('completedAppointments').textContent = '0';
+            }
+        }
+
+        async function loadPets(userId) {
+            try {
+                const token = localStorage.getItem('furcare_token');
+                const response = await fetch(`${API_URL}/pets`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+                const petsList = document.getElementById('petsList');
+
+                if (!data.success || !data.pets || data.pets.length === 0) {
+                    petsList.innerHTML = '<div class="no-data"><p>No pets added yet</p></div>';
+                    document.getElementById('totalPets').textContent = '0';
+                    return;
+                }
+
+                const pets = data.pets;
+                
+                await loadBirthdayReminders(pets);
+                
+                petsList.innerHTML = pets.slice(0, 4).map(pet => {
+                    const petIcon = pet.type === 'dog' ? '🐕' : 
+                                   pet.type === 'cat' ? '🐱' : 
+                                   pet.type === 'bird' ? '🦜' : 
+                                   pet.type === 'rabbit' ? '🐰' : '🐾';
+                    
+                    return `
+                        <div class="pet-card">
+                            <h4>${petIcon} ${pet.name}</h4>
+                            <p>${pet.breed || 'Mixed breed'} • ${pet.age || 'Age unknown'}</p>
+                        </div>
+                    `;
+                }).join('');
+
+                document.getElementById('totalPets').textContent = pets.length;
+
+            } catch (error) {
+                document.getElementById('petsList').innerHTML = 
+                    '<div class="no-data"><p style="color: #ef4444;">Error loading pets</p></div>';
+                document.getElementById('totalPets').textContent = '0';
+            }
+        }
+
+        function goToBooking() {
+            window.location.href = 'appointment.html';
+        }
+
+        function viewAllAppointments() {
+            window.location.href = 'my_appointments.html';
+        }
+
+        function addPet() {
+            window.location.href = 'pets.html';
+        }
+
+        window.addEventListener('DOMContentLoaded', loadUserData);
+    </script>
+</body>
+</html>

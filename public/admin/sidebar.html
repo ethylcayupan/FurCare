@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/sidebar.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2>
+                <img src="images/logo.png" alt="FurCare Logo" class="logo">
+                FurCare
+            </h2>
+            <div class="admin-badge">Administrator</div>
+        </div>
+
+        <div class="nav-menu">
+            <div class="nav-item">
+                <a href="admin_dashboard.html" class="nav-link" data-page="admin_dashboard" target="_parent">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Dashboard
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="services.html" class="nav-link" data-page="services" target="_parent">
+                    <i class="fas fa-cut"></i>
+                    Services
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="staff.html" class="nav-link" data-page="staff" target="_parent">
+                    <i class="fas fa-users"></i>
+                    Groomers
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="schedule.html" class="nav-link" data-page="schedule" target="_parent">
+                    <i class="fas fa-calendar-alt"></i>
+                    Schedule & Hours
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="slot.html" class="nav-link" data-page="slot" target="_parent">
+                    <i class="fas fa-clock"></i>
+                    Available Slot
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="appointments.html" class="nav-link" data-page="appointments" target="_parent">
+                    <i class="fas fa-calendar-check"></i>
+                    Appointments
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="customers.html" class="nav-link" data-page="customers" target="_parent">
+                    <i class="fas fa-user-friends"></i>
+                    Customers
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="reports.html" class="nav-link" data-page="reports" target="_parent">
+                    <i class="fas fa-chart-bar"></i>
+                    Reports
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="gallery.html" class="nav-link" data-page="gallery" target="_parent">
+                    <i class="fas fa-images"></i>
+                    Gallery
+                </a>
+            </div>
+        </div>
+
+        <div class="logout-section">
+            <button class="logout-btn" onclick="parent.logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                const parentPath = window.parent.location.pathname;
+                const currentPage = parentPath.split('/').pop().replace('.html', '');
+                
+                const navLinks = document.querySelectorAll('.nav-link');
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('data-page') === currentPage) {
+                        link.classList.add('active');
+                    }
+                });
+            } catch (e) {
+            }
+        });
+    </script>
+</body>
+</html>

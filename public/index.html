@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FurCare: Pet Grooming Appointment System</title>
+  <link rel="shortcut icon" type="image/x-icon" href="logo.png" />
+  <link rel="stylesheet" href="css/index.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">    
+</head>
+<body>
+
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <img src="logo.png" alt="FurCare Logo">
+        <span>FurCare</span>
+      </div>
+      <nav>
+        <a href="loginreg.html?form=login">Login</a>
+        <a href="loginreg.html?form=register">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-text">
+        <h1>Pet Grooming & Care</h1>
+        <p class="tagline">Where your furry friends get the royal treatment they deserve 🐾</p>
+        <div class="cta-buttons">
+          <a href="loginreg.html?form=register" class="cta-button cta-primary">Book Appointment</a>
+          <a href="#services" class="cta-button cta-secondary">View Services</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="floating-card">
+          <h3>✨ Grooming with Love</h3>
+          <p>Professional grooming with love and care for pets of all sizes. From basic baths to full spa treatments.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="services" id="services">
+    <div class="services-content">
+      <h2 class="section-title">Our Services</h2>
+      <p class="section-subtitle">Complete grooming solutions for your beloved pets</p>
+      
+      <div class="services-grid" id="servicesGrid">
+        <div class="services-loading" id="servicesLoading">
+          <p>🐾 Loading services...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-content">
+      <p>FurCare - Pet Grooming Appointment System.</p>
+    </div>
+  </footer>
+
+  <script>
+    async function loadServices() {
+      const servicesGrid = document.getElementById('servicesGrid');
+      const loadingDiv = document.getElementById('servicesLoading');
+      
+      try {
+        const response = await fetch('/api/services');
+        
+        if (!response.ok) {
+          throw new Error('Failed to fetch services');
+        }
+        
+        const result = await response.json();
+        const services = result.data || result;
+        
+        loadingDiv.remove();
+        
+        if (!services || services.length === 0) {
+          servicesGrid.innerHTML = '<div class="services-error">No services available at the moment.</div>';
+          return;
+        }
+        
+        const activeServices = services.filter(service => service.isActive !== false);
+        
+        activeServices.forEach(service => {
+          const serviceCard = createServiceCard(service);
+          servicesGrid.appendChild(serviceCard);
+        });
+        
+      } catch (error) {
+        loadingDiv.innerHTML = '<div class="services-error">Unable to load services. Please try again later.</div>';
+      }
+    }
+
+    function createServiceCard(service) {
+      const card = document.createElement('div');
+      card.className = 'service-card';
+      
+      let priceText = '';
+      if (service.catPrice && service.catPrice !== service.dogPrice) {
+        priceText = `From ₱${service.dogPrice} (Dog) / ₱${service.catPrice} (Cat)`;
+      } else {
+        priceText = `From ₱${service.dogPrice}`;
+      }
+      
+      const icon = getServiceIcon(service.serviceName);
+      
+      card.innerHTML = `
+        <span class="service-icon">${icon}</span>
+        <h3>${service.serviceName}</h3>
+        <p>${service.description || 'Professional pet care service'}</p>
+        <div class="service-price">${priceText}</div>
+      `;
+      
+      return card;
+    }
+
+    function getServiceIcon(serviceName) {
+      const iconMap = {
+        'Full Grooming': '✂️',
+        'Haircut & Styling': '🐩',
+        'Dental Care & Tooth Brushing': '🦷',
+        'Bath & Blow Dry': '🛁',
+        'Ear Cleaning': '👂',
+        'Pet Boarding': '🏠',
+        'Spa Treatment': '🧴',
+        'Flea & Tick Treatment': '🐕',
+        'Mobile Service': '🚐',
+        'Home Service': '🚐'
+      };
+      
+      for (const [key, value] of Object.entries(iconMap)) {
+        if (serviceName.toLowerCase().includes(key.toLowerCase())) {
+          return value;
+        }
+      }
+      
+      return '🐾'; 
+    }
+
+    document.addEventListener('DOMContentLoaded', loadServices);
+  </script>
+
+</body>
+</html>

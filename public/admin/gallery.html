@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FurCare - Gallery</title>
+    <link rel="stylesheet" href="css/gallery.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="images/logo.png" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="shortcut icon" type="image/x-icon" href="logo.png" />
+
+</head>
+<body>
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <div class="admin-container">
+        <iframe src="sidebar.html" id="sidebarFrame"></iframe>
+        
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1>Gallery</h1>
+                    <p style="color: #6b7280; font-size: 1.1rem; margin-top: 5px;">Showcase your grooming work</p>
+                </div>
+                <button class="upload-btn" onclick="showUploadModal()">
+                    <i class="fas fa-cloud-upload-alt"></i> Upload Before & After
+                </button>
+            </div>
+
+            <div class="filter-tabs">
+                <button class="tab-btn active" onclick="filterGallery('all')">All Photos</button>
+                <button class="tab-btn" onclick="filterGallery('dog')">Dogs</button>
+                <button class="tab-btn" onclick="filterGallery('cat')">Cats</button>
+            </div>
+
+            <div class="gallery-grid" id="galleryGrid">
+                <div style="text-align: center; padding: 60px 20px; color: #6b7280;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 3rem; margin-bottom: 15px; color: white;"></i>
+                    <p>Loading gallery...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="uploadModal" class="modal" style="display: none;" onclick="closeUploadModal(event)">
+        <div class="modal-content" style="max-width: 800px; background: white; padding: 0; border-radius: 20px; overflow: hidden; position: relative; margin: 3% auto;" onclick="event.stopPropagation()">
+            <div style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 25px 60px 25px 25px; color: white; position: relative;">
+                <span onclick="closeUploadModal(event)" style="position: absolute; top: 10px; right: 15px; color: white; font-size: 35px; font-weight: bold; cursor: pointer; z-index: 10; line-height: 1; opacity: 0.9; transition: opacity 0.3s;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.9'">&times;</span>
+                <h2 id="modalTitle" style="margin: 0; font-size: 1.8rem; color: white;">Upload Before & After Photos</h2>
+                <p style="margin: 8px 0 0 0; opacity: 0.9; color: white;">Showcase your grooming transformation</p>
+            </div>
+            
+            <form id="uploadForm" style="padding: 30px;">
+                <input type="hidden" id="editingId" value="">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <div>
+                        <label style="display: block; font-weight: 600; margin-bottom: 10px; color: #2d1b4e;">
+                            <i class="fas fa-image"></i> Before Photo <span id="beforeRequired">*</span>
+                        </label>
+                        <div class="upload-area" id="beforeUpload" onclick="document.getElementById('beforeImage').click()" style="cursor: pointer; border: 2px dashed #ddd; padding: 40px; text-align: center; border-radius: 12px; transition: all 0.3s;">
+                            <i class="fas fa-cloud-upload-alt" style="font-size: 2.5rem; color: #667eea; margin-bottom: 10px;"></i>
+                            <p style="color: #6b7280; margin: 0;">Click to upload</p>
+                            <img id="beforePreview" style="display: none; max-width: 100%; margin-top: 15px; border-radius: 8px;">
+                        </div>
+                        <input type="file" id="beforeImage" accept="image/*" style="display: none;">
+                    </div>
+
+                    <div>
+                        <label style="display: block; font-weight: 600; margin-bottom: 10px; color: #2d1b4e;">
+                            <i class="fas fa-image"></i> After Photo <span id="afterRequired">*</span>
+                        </label>
+                        <div class="upload-area" id="afterUpload" onclick="document.getElementById('afterImage').click()" style="cursor: pointer; border: 2px dashed #ddd; padding: 40px; text-align: center; border-radius: 12px; transition: all 0.3s;">
+                            <i class="fas fa-cloud-upload-alt" style="font-size: 2.5rem; color: #764ba2; margin-bottom: 10px;"></i>
+                            <p style="color: #6b7280; margin: 0;">Click to upload</p>
+                            <img id="afterPreview" style="display: none; max-width: 100%; margin-top: 15px; border-radius: 8px;">
+                        </div>
+                        <input type="file" id="afterImage" accept="image/*" style="display: none;">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <div>
+                        <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #2d1b4e;">Pet Name *</label>
+                        <input type="text" id="petName" required style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 1rem;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #2d1b4e;">Pet Type *</label>
+                        <select id="petType" required style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 1rem;">
+                            <option value="">Select type</option>
+                            <option value="dog">Dog</option>
+                            <option value="cat">Cat</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <div>
+                        <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #2d1b4e;">Breed</label>
+                        <input type="text" id="breed"  style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 1rem;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #2d1b4e;">Service *</label>
+                        <select id="serviceName" required style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 1rem;">
+                            <option value="">Loading services...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #2d1b4e;">
+                        Style 
+                        <span id="styleHint" style="font-weight: 400; font-size: 0.9rem; color: #6b7280;">(Select pet type first)</span>
+                    </label>
+                    <select id="style" disabled style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 1rem; cursor: not-allowed;">
+                        <option value="">Select pet type first</option>
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #2d1b4e;">Description</label>
+                    <textarea id="description" rows="3" style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 1rem; resize: vertical;"></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" class="btn-cancel" onclick="closeUploadModal(event)" style="padding: 12px 30px; border: none; background: #e5e7eb; color: #374151; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn-confirm" style="padding: 12px 30px; border: none; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                        <i class="fas fa-upload"></i> <span id="submitBtnText">Upload Photos</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="imageModal" class="modal" onclick="closeImageModal()" style="display: none;">
+        <span class="modal-close" onclick="closeImageModal()">&times;</span>
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div id="modalImageContainer"></div>
+        </div>
+    </div>
+
+    <script>
+const API_URL = 'http://localhost:3001/api/gallery';
+const SERVICES_API_URL = 'http://localhost:3001/api/services';
+let galleryItems = [];
+let currentFilter = 'all';
+let allServices = [];
+let petTypeListenerAdded = false;
+
+function showDeleteModal(id, petName) {
+    return new Promise((resolve) => {
+        const modal = document.createElement('div');
+        modal.className = 'logout-modal';
+        modal.innerHTML = `
+            <div class="modal-backdrop"></div>
+            <div class="modal-content">
+                <div class="modal-icon">
+                    <i class="fas fa-trash-alt" style="font-size: 2.5rem;"></i>
+                </div>
+                <h2>Delete Photo?</h2>
+                <p>Are you sure you want to delete <strong>${petName}'s</strong> before & after photos?<br><br>This action cannot be undone.</p>
+                <div class="modal-actions">
+                    <button class="btn-cancel">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button class="btn-confirm">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+        
+        const cancelBtn = modal.querySelector('.btn-cancel');
+        const confirmBtn = modal.querySelector('.btn-confirm');
+        const backdrop = modal.querySelector('.modal-backdrop');
+        
+        const close = (result) => {
+            modal.style.animation = 'modalFadeOut 0.3s ease';
+            setTimeout(() => {
+                modal.remove();
+                resolve(result);
+            }, 300);
+        };
+        
+        cancelBtn.onclick = () => close(false);
+        confirmBtn.onclick = () => close(true);
+        backdrop.onclick = () => close(false);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadServices();
+    loadGallery();
+    setupImagePreviews();
+    setupUploadForm();
+    setupPetTypeListener();
+});
+
+async function loadServices() {
+    try {
+        const response = await fetch(SERVICES_API_URL);
+        const data = await response.json();
+        
+        if (data.success) {
+            allServices = data.data;
+            populateServiceOptions();
+        }
+    } catch (error) {
+    }
+}
+
+function populateServiceOptions() {
+    const serviceSelect = document.getElementById('serviceName');
+    serviceSelect.innerHTML = '<option value="">Select service</option>';
+    
+    allServices.forEach(service => {
+        if (service.isActive) {
+            const option = document.createElement('option');
+            option.value = service.serviceName;
+            option.textContent = service.serviceName;
+            serviceSelect.appendChild(option);
+        }
+    });
+}
+
+function setupPetTypeListener() {
+    if (petTypeListenerAdded) {
+        return;
+    }
+    
+    const petTypeSelect = document.getElementById('petType');
+    
+    petTypeSelect.addEventListener('change', function() {
+        populateStylesByPetType(this.value);
+    });
+    
+    petTypeListenerAdded = true;
+}
+
+function populateStylesByPetType(petType) {
+    const styleSelect = document.getElementById('style');
+    const styleHint = document.getElementById('styleHint');
+    
+    
+    styleSelect.innerHTML = '';
+    
+    const defaultOption = document.createElement('option');
+    defaultOption.value = '';
+    defaultOption.textContent = 'Select style (optional)';
+    styleSelect.appendChild(defaultOption);
+    
+    if (!petType) {
+        styleSelect.disabled = true;
+        styleSelect.style.cursor = 'not-allowed';
+        defaultOption.textContent = 'Select pet type first';
+        styleHint.textContent = '(Select pet type first)';
+        return;
+    }
+    
+    styleSelect.disabled = false;
+    styleSelect.style.cursor = 'pointer';
+    styleHint.textContent = `(${petType === 'dog' ? 'Dog' : 'Cat'} styles available)`;
+    
+    
+    const stylesForPetType = new Set();
+    const styleMap = new Map();
+    
+    allServices.forEach(service => {
+        if (service.styles && Array.isArray(service.styles)) {
+            service.styles.forEach(style => {
+                if (style.petType === petType) {
+                    const cleanName = style.name
+                        .replace(/[\u{1F000}-\u{1FFFF}]/gu, '')
+                        .replace(/[\u{2600}-\u{27BF}]/gu, '')
+                        .replace(/[\u{E000}-\u{F8FF}]/gu, '')
+                        .replace(/[\uD800-\uDFFF]/g, '')
+                        .replace(/[✂️🐕‍🦺💫🦁🧸🐱😺🪮]/g, '')
+                        .trim()
+                        .replace(/\s+/g, ' ');
+                    
+                    if (!cleanName) {
+                        return;
+                    }
+                    
+                    const normalizedKey = cleanName.toLowerCase();
+                    
+                    if (!styleMap.has(normalizedKey)) {
+                        styleMap.set(normalizedKey, cleanName);
+                        stylesForPetType.add(cleanName);
+                    } else {
+                    }
+                }
+            });
+        }
+    });
+    
+    const sortedStyles = Array.from(stylesForPetType).sort();
+    
+    
+    if (sortedStyles.length > 0) {
+        sortedStyles.forEach(styleName => {
+            const option = document.createElement('option');
+            option.value = styleName;
+            option.textContent = styleName;
+            styleSelect.appendChild(option);
+        });
+    } else {
+        const option = document.createElement('option');
+        option.disabled = true;
+        option.textContent = `No ${petType} styles available - Add in Services page`;
+        styleSelect.appendChild(option);
+    }
+    
+}
+
+async function loadGallery() {
+    try {
+        const response = await fetch(API_URL);
+        const data = await response.json();
+        
+        if (data.success) {
+            galleryItems = data.data;
+            renderGallery();
+        }
+    } catch (error) {
+        showMessage('Failed to load gallery', 'error');
+    }
+}
+
+function renderGallery() {
+    const grid = document.getElementById('galleryGrid');
+    const filtered = currentFilter === 'all' 
+        ? galleryItems 
+        : galleryItems.filter(item => item.petType === currentFilter);
+    
+    if (filtered.length === 0) {
+        grid.innerHTML = `
+            <div class="empty-state" style="text-align: center; padding: 60px 20px; color: #6b7280;">
+                <i class="fas fa-images" style="font-size: 4rem; margin-bottom: 20px; opacity: 0.5;"></i>
+                <h3>No Photos Yet</h3>
+                <p>Start building your gallery by uploading before & after photos</p>
+                <button class="upload-btn" onclick="showUploadModal()" style="margin-top: 20px;">
+                    <i class="fas fa-cloud-upload-alt"></i> Upload Photos
+                </button>
+            </div>
+        `;
+        return;
+    }
+
+    grid.innerHTML = filtered.map(item => `
+        <div class="gallery-item" style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0;">
+                <div style="position: relative; padding-top: 100%; background: #f3f4f6;">
+                    <img src="${item.beforeImage}" alt="Before" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;">
+                    <div style="position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.7); color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">BEFORE</div>
+                </div>
+                <div style="position: relative; padding-top: 100%; background: #f3f4f6;">
+                    <img src="${item.afterImage}" alt="After" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;">
+                    <div style="position: absolute; top: 10px; right: 10px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;">AFTER</div>
+                </div>
+            </div>
+            <div class="gallery-info" style="padding: 15px;">
+                <div class="gallery-title" style="font-weight: 600; font-size: 1.1rem; color: #2d1b4e; margin-bottom: 8px;">${item.petName}</div>
+                <div class="gallery-meta" style="font-size: 0.9rem; color: #6b7280; margin-bottom: 12px;">
+                    <div><strong>Type:</strong> ${item.petType.charAt(0).toUpperCase() + item.petType.slice(1)}</div>
+                    ${item.breed ? `<div><strong>Breed:</strong> ${item.breed}</div>` : ''}
+                    <div><strong>Service:</strong> ${item.serviceName}</div>
+                    ${item.style ? `<div><strong>Style:</strong> ${item.style}</div>` : ''}
+                    <div style="margin-top: 5px;"><i class="far fa-calendar"></i> ${formatDate(item.createdAt)}</div>
+                </div>
+                <div class="gallery-actions" style="display: flex; gap: 10px;">
+                    <button class="action-btn view" onclick='viewImage(${JSON.stringify(item).replace(/'/g, "&#39;")})' style="flex: 1; padding: 8px; border: none; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 6px; cursor: pointer;">
+                        <i class="fas fa-eye"></i> View
+                    </button>
+                    <button class="action-btn edit" onclick='editImage(${JSON.stringify(item).replace(/'/g, "&#39;")})' style="padding: 8px 15px; border: none; background: #f59e0b; color: white; border-radius: 6px; cursor: pointer;">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="action-btn delete" onclick="deleteImage('${item._id}', '${item.petName}')" style="padding: 8px 15px; border: none; background: #ef4444; color: white; border-radius: 6px; cursor: pointer;">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function filterGallery(category) {
+    currentFilter = category;
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    renderGallery();
+}
+
+function showUploadModal() {
+    document.getElementById('uploadModal').style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    
+    document.getElementById('uploadForm').reset();
+    document.getElementById('editingId').value = '';
+    document.getElementById('modalTitle').textContent = 'Upload Before & After Photos';
+    document.getElementById('submitBtnText').textContent = 'Upload Photos';
+    document.getElementById('beforeRequired').textContent = '*';
+    document.getElementById('afterRequired').textContent = '*';
+    document.getElementById('beforePreview').style.display = 'none';
+    document.getElementById('afterPreview').style.display = 'none';
+    
+    const styleSelect = document.getElementById('style');
+    styleSelect.disabled = true;
+    styleSelect.style.cursor = 'not-allowed';
+    styleSelect.innerHTML = '<option value="">Select pet type first</option>';
+    document.getElementById('styleHint').textContent = '(Select pet type first)';
+    
+    if (allServices.length === 0) {
+        loadServices();
+    } else {
+        populateServiceOptions();
+    }
+}
+
+function closeUploadModal(event) {
+    if (event) event.stopPropagation();
+    document.getElementById('uploadModal').style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
+function setupImagePreviews() {
+    document.getElementById('beforeImage').addEventListener('change', function(e) {
+        previewImage(e.target.files[0], 'beforePreview');
+    });
+    document.getElementById('afterImage').addEventListener('change', function(e) {
+        previewImage(e.target.files[0], 'afterPreview');
+    });
+}
+
+function previewImage(file, previewId) {
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById(previewId);
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function setupUploadForm() {
+    document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const editingId = document.getElementById('editingId').value;
+        const isEditing = editingId !== '';
+        
+        if (!isEditing) {
+            if (!document.getElementById('beforeImage').files[0] || !document.getElementById('afterImage').files[0]) {
+                showMessage('Both before and after images are required', 'error');
+                return;
+            }
+        }
+        
+        const formData = new FormData();
+        if (document.getElementById('beforeImage').files[0]) {
+            formData.append('beforeImage', document.getElementById('beforeImage').files[0]);
+        }
+        if (document.getElementById('afterImage').files[0]) {
+            formData.append('afterImage', document.getElementById('afterImage').files[0]);
+        }
+        formData.append('petName', document.getElementById('petName').value);
+        formData.append('petType', document.getElementById('petType').value);
+        formData.append('breed', document.getElementById('breed').value);
+        formData.append('serviceName', document.getElementById('serviceName').value);
+        formData.append('style', document.getElementById('style').value);
+        formData.append('description', document.getElementById('description').value);
+        
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${isEditing ? 'Updating...' : 'Uploading...'}`;
+        submitBtn.disabled = true;
+        
+        try {
+            const url = isEditing ? `${API_URL}/${editingId}` : `${API_URL}/upload`;
+            const method = isEditing ? 'PUT' : 'POST';
+            
+            const response = await fetch(url, { method, body: formData });
+            const data = await response.json();
+            
+            if (data.success) {
+                showMessage(isEditing ? 'Photo updated successfully!' : 'Photos uploaded successfully!', 'success');
+                closeUploadModal();
+                loadGallery();
+            } else {
+                showMessage(data.message || 'Operation failed', 'error');
+            }
+        } catch (error) {
+            showMessage('Operation failed', 'error');
+        } finally {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }
+    });
+}
+
+function editImage(item) {
+    
+    document.getElementById('uploadModal').style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    
+    document.getElementById('editingId').value = item._id;
+    document.getElementById('modalTitle').textContent = 'Edit Gallery Photo';
+    document.getElementById('submitBtnText').textContent = 'Update Photo';
+    document.getElementById('beforeRequired').textContent = '(optional)';
+    document.getElementById('afterRequired').textContent = '(optional)';
+    
+    document.getElementById('petName').value = item.petName;
+    document.getElementById('petType').value = item.petType;
+    document.getElementById('breed').value = item.breed || '';
+    document.getElementById('serviceName').value = item.serviceName;
+    document.getElementById('description').value = item.description || '';
+    
+    populateStylesByPetType(item.petType);
+    
+    setTimeout(() => {
+        if (item.style) {
+            const styleSelect = document.getElementById('style');
+            styleSelect.value = item.style;
+        }
+    }, 100);
+    
+    document.getElementById('beforePreview').src = item.beforeImage;
+    document.getElementById('beforePreview').style.display = 'block';
+    document.getElementById('afterPreview').src = item.afterImage;
+    document.getElementById('afterPreview').style.display = 'block';
+}
+
+function viewImage(item) {
+    const modal = document.getElementById('imageModal');
+    const container = document.getElementById('modalImageContainer');
+    
+    container.innerHTML = `
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+            <div><h3 style="color: white; margin-bottom: 10px; text-align: center;">BEFORE</h3><img src="${item.beforeImage}" style="width: 100%; border-radius: 12px;"></div>
+            <div><h3 style="color: white; margin-bottom: 10px; text-align: center;">AFTER</h3><img src="${item.afterImage}" style="width: 100%; border-radius: 12px;"></div>
+        </div>
+        <div class="modal-info" style="background: white; padding: 20px; border-radius: 12px;">
+            <h2 style="color: #2d1b4e; margin-bottom: 15px;">${item.petName}</h2>
+            <p style="color: #6b7280; margin-bottom: 8px;"><strong>Type:</strong> ${item.petType.charAt(0).toUpperCase() + item.petType.slice(1)}</p>
+            ${item.breed ? `<p style="color: #6b7280; margin-bottom: 8px;"><strong>Breed:</strong> ${item.breed}</p>` : ''}
+            <p style="color: #6b7280; margin-bottom: 8px;"><strong>Service:</strong> ${item.serviceName}</p>
+            ${item.style ? `<p style="color: #6b7280; margin-bottom: 8px;"><strong>Style:</strong> ${item.style}</p>` : ''}
+            ${item.description ? `<p style="color: #6b7280; margin-bottom: 8px;"><strong>Description:</strong> ${item.description}</p>` : ''}
+            <p style="color: #6b7280;"><strong>Uploaded:</strong> ${formatDate(item.createdAt)}</p>
+        </div>
+    `;
+    modal.style.display = 'flex';
+}
+
+function closeImageModal() {
+    document.getElementById('imageModal').style.display = 'none';
+}
+
+async function deleteImage(id, petName) {
+    const confirmed = await showDeleteModal(id, petName);
+    
+    if (!confirmed) return;
+    
+    try {
+        const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+        const data = await response.json();
+        if (data.success) {
+            showMessage('Photo deleted successfully!', 'success');
+            loadGallery();
+        }
+    } catch (error) {
+        showMessage('Failed to delete photo', 'error');
+    }
+}
+
+function formatDate(dateStr) {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function toggleSidebar() {
+    const iframe = document.getElementById('sidebarFrame');
+    const overlay = document.getElementById('sidebarOverlay');
+    iframe.classList.toggle('active');
+    overlay.classList.toggle('active');
+}
+
+function closeSidebar() {
+    const iframe = document.getElementById('sidebarFrame');
+    const overlay = document.getElementById('sidebarOverlay');
+    iframe.classList.remove('active');
+    overlay.classList.remove('active');
+}
+
+function showMessage(message, type = 'success') {
+    const messageDiv = document.createElement('div');
+    messageDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        padding: 15px 25px;
+        border-radius: 12px;
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        transform: translateX(400px);
+        transition: all 0.3s ease;
+    `;
+    
+    messageDiv.style.background = type === 'success' 
+        ? 'linear-gradient(135deg, #10b981, #059669)' 
+        : 'linear-gradient(135deg, #ef4444, #dc2626)';
+    
+    messageDiv.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}-circle"></i> ${message}`;
+    document.body.appendChild(messageDiv);
+    
+    setTimeout(() => messageDiv.style.transform = 'translateX(0)', 100);
+    setTimeout(() => {
+        messageDiv.style.transform = 'translateX(400px)';
+        setTimeout(() => messageDiv.remove(), 300);
+    }, 3000);
+}
+
+function logout() {
+    const modal = document.createElement('div');
+    modal.className = 'logout-modal';
+    modal.innerHTML = `
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16,17 21,12 16,7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </div>
+            <h2>Sign Out</h2>
+            <p>Are you sure you want to sign out of FurCare Admin?</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+                <button class="btn-confirm" onclick="confirmLogout()">Sign Out</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+    modal.querySelector('.modal-backdrop').onclick = closeLogoutModal;
+}
+
+function closeLogoutModal() {
+    const modal = document.querySelector('.logout-modal');
+    if (modal) {
+        modal.style.animation = 'modalFadeIn 0.2s ease reverse';
+        setTimeout(() => modal.remove(), 200);
+    }
+}
+
+function confirmLogout() {
+    const modal = document.querySelector('.logout-modal');
+    const actions = modal.querySelector('.modal-actions');
+    
+    actions.innerHTML = `
+        <div class="loading-state">
+            <div class="spinner"></div>
+            <span>Signing out...</span>
+        </div>
+    `;
+    
+    setTimeout(() => {
+        localStorage.removeItem('furcare_token');
+        localStorage.removeItem('furcare_user');
+        sessionStorage.removeItem('furcare_token');
+        sessionStorage.removeItem('furcare_user');
+        window.location.href = '../index.html';
+    }, 800);
+}
+
+    </script>
+</body>
+</html>

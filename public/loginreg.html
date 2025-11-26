@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FurCare Pet Grooming - Login & Register</title>
+  <link rel="shortcut icon" type="image/x-icon" href="logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/loginreg.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+<body>
+  <a href="index.html" class="back-button">← Back to Home</a>
+
+  <div class="admin-indicator" id="adminIndicator">🔒 Admin Mode Active</div>
+  <div class="admin-access" onclick="showPincodeModal()" title="Admin Access"></div>
+
+<div class="pincode-modal" id="pincodeModal" style="display: none;">
+  <div class="pincode-backdrop" onclick="hidePincodeModal()"></div>
+  <div class="pincode-content">
+    <div class="pincode-header">
+      <h3>🔐 Admin Access</h3>
+    </div>
+    <p>Enter your 4-digit PIN code:</p>
+    <input 
+      type="password" 
+      class="pincode-input" 
+      id="pincodeInput" 
+      maxlength="4" 
+      placeholder="****"
+      autocomplete="off"
+      inputmode="numeric"
+      pattern="[0-9]*"
+    >
+    <div class="pincode-actions">
+      <button class="pincode-btn pincode-confirm" onclick="verifyPincode()">
+        Confirm
+      </button>
+      <button class="pincode-btn pincode-cancel" onclick="hidePincodeModal()">
+        Cancel
+      </button>
+    </div>
+  </div>
+</div>
+
+  <div class="main-container">
+    <div class="auth-container" id="authContainer">
+      <div class="forms-container">
+        <div class="form-section login active">
+          <div class="form-header">
+            <span class="welcome-emoji">🐾</span>
+            <h1 id="loginTitle">Welcome Back!</h1>
+          </div>
+
+          <div class="form-content">
+            <div class="error-message" id="loginError"></div>
+            <div class="success-message" id="loginSuccess"></div>
+
+            <form class="auth-form" id="loginForm">
+              <div class="form-group">
+                <label for="loginEmail">Email Address</label>
+                <div class="input-wrapper">
+                  <input type="email" id="loginEmail" name="email" required placeholder="Enter your email">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <div class="input-wrapper">
+                  <div class="password-container">
+                    <input type="password" id="loginPassword" name="password" required placeholder="Enter your password">
+                    <button type="button" class="password-toggle" onclick="togglePassword('loginPassword', this)">👁️</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="captcha-container" id="loginCaptcha">
+                <div class="robot-check" onclick="handleRobotCheck('login')">
+                  <div class="checkbox-wrapper">
+                    <div class="robot-checkbox" id="loginRobotCheckbox"></div>
+                  </div>
+                  <span class="robot-text">I'm not a robot</span>
+                  <div class="captcha-logo">FC</div>
+                </div>
+                <div class="image-challenge" id="loginImageChallenge">
+                  <div class="challenge-header">
+                    <div class="challenge-title" id="loginChallengeTitle">Select all images</div>
+                    <div class="challenge-subtitle">Click verify once there are none left</div>
+                  </div>
+                  <div class="image-grid" id="loginImageGrid"></div>
+                  <div class="challenge-actions">
+                    <button type="button" class="refresh-btn" onclick="refreshChallenge('login')">🔄 New Images</button>
+                    <button type="button" class="verify-btn" id="loginVerifyBtn" onclick="verifyChallenge('login')" disabled>Verify</button>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="submit-btn" id="loginBtn">
+                <span id="loginBtnText">Login to FurCare</span>
+              </button>
+
+              </button>
+
+              <div class="switch-link">
+                Don't have an account? <a onclick="switchToRegister()">Sign up here</a>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="form-section register">
+          <div class="form-header">
+            <span class="welcome-emoji">🐾</span>
+            <h1 id="registerTitle">Join FurCare!</h1>
+          </div>
+
+          <div class="form-content">
+            <div class="error-message" id="registerError"></div>
+            <div class="success-message" id="registerSuccess"></div>
+
+            <form class="auth-form" id="registerForm">
+              <input type="hidden" id="userType" name="user_type" value="user">
+              
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="firstName">First Name <span class="required">*</span></label>
+                  <div class="input-wrapper">
+                    <input type="text" id="firstName" name="first_name" required>
+                  </div>
+                </div>
+                
+                <div class="form-group">
+                  <label for="lastName">Last Name <span class="required">*</span></label>
+                  <div class="input-wrapper">
+                    <input type="text" id="lastName" name="last_name" required>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group full-width">
+                <label for="registerEmail">Email Address <span class="required">*</span></label>
+                <div class="input-wrapper">
+                  <input type="email" id="registerEmail" name="email" required>
+                </div>
+              </div>
+              
+              <div class="form-group full-width">
+                <label for="phone">Phone Number <span class="required">*</span></label>
+                <div class="input-wrapper">
+                  <input type="tel" id="phone" name="phone" required placeholder="09XX XXX XXXX" maxlength="11" pattern="09[0-9]{9}">
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="registerPassword">Password <span class="required">*</span></label>
+                  <div class="input-wrapper">
+                    <div class="password-container">
+                      <input type="password" id="registerPassword" name="password" required minlength="6">
+                      <button type="button" class="password-toggle" onclick="togglePassword('registerPassword', this)">👁️</button>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="form-group">
+                  <label for="confirmPassword">Confirm Password <span class="required">*</span></label>
+                  <div class="input-wrapper">
+                    <div class="password-container">
+                      <input type="password" id="confirmPassword" name="confirm_password" required>
+                      <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword', this)">👁️</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+<div class="terms-agreement-section">
+  <div class="form-group full-width">
+    <label class="checkbox-wrapper-terms">
+      <input type="checkbox" id="termsCheckbox" name="agree_terms" required>
+      <span class="terms-label">
+        <span class="custom-checkbox"></span>
+        <span class="terms-text">
+          I agree to the 
+          <a href="#" onclick="event.preventDefault(); showTermsModal();" class="terms-link">Terms and Conditions</a>
+          and 
+          <a href="#" onclick="event.preventDefault(); showPrivacyModal();" class="terms-link">Privacy Policy</a>
+        </span>
+      </span>
+    </label>
+  </div>
+</div>
+
+              <div class="captcha-container" id="registerCaptcha">
+                <div class="robot-check" onclick="handleRobotCheck('register')">
+                  <div class="checkbox-wrapper">
+                    <div class="robot-checkbox" id="registerRobotCheckbox"></div>
+                  </div>
+                  <span class="robot-text">I'm not a robot</span>
+                  <div class="captcha-logo">FC</div>
+                </div>
+                <div class="image-challenge" id="registerImageChallenge">
+                  <div class="challenge-header">
+                    <div class="challenge-title" id="registerChallengeTitle">Select all images</div>
+                    <div class="challenge-subtitle">Click verify once there are none left</div>
+                  </div>
+                  <div class="image-grid" id="registerImageGrid"></div>
+                  <div class="challenge-actions">
+                    <button type="button" class="refresh-btn" onclick="refreshChallenge('register')">🔄 New Images</button>
+                    <button type="button" class="verify-btn" id="registerVerifyBtn" onclick="verifyChallenge('register')" disabled>Verify</button>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="submit-btn" id="registerBtn">
+                <span id="registerBtnText">Create Account</span>
+              </button>
+
+
+
+              <div class="switch-link">
+                Already have an account? <a onclick="switchToLogin()">Login here</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="sliding-panel" id="slidingPanel">
+        <div class="panel-content" id="panelContent">
+          <h2>Hello, Friend!</h2>
+          <p>Enter your personal details and start your journey with your pets</p>
+          <button class="panel-switch-btn" onclick="switchToRegister()">Sign Up</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="terms-modal" id="termsModal">
+    <div class="terms-modal-content">
+      <div class="terms-modal-header">
+        <h3>FurCare Terms and Conditions</h3>
+        <span class="close-modal" onclick="hideTermsModal()">&times;</span>
+      </div>
+      <div class="terms-modal-body">
+        <h4>🐾 Welcome to FurCare Pet Grooming Services</h4>
+        <p>By creating an account and using our services, you agree to the following terms:</p>
+        
+        <h5>1. 📅 Appointment & Booking Policy</h5>
+        <ul>
+          <li><strong>Online Booking:</strong> Appointments must be booked through our online system with available time slots</li>
+          <li><strong>Rescheduling:</strong> Appointments can be rescheduled up to 2 hours before the scheduled time</li>
+          <li><strong>Cancellation:</strong> Free cancellation allowed up to 2 hours before appointment time</li>
+          <li><strong>Late Cancellation:</strong> Cancellations within 2 hours may incur a 50% service fee</li>
+          <li><strong>No-Shows:</strong> Failure to show up will result in full service charge</li>
+          <li><strong>Confirmation:</strong> You will receive SMS and email confirmations for all bookings</li>
+          <li><strong>Reminders:</strong> We will send appointment reminders via SMS and email</li>
+        </ul>
+        
+        <h5>2. 🐕🐱 Pet Health & Safety Requirements</h5>
+        <ul>
+          <li><strong>Vaccinations:</strong> All pets (dogs and cats) must have current vaccinations (required documents)</li>
+          <li><strong>Health Disclosure:</strong> You must inform us of any pet allergies, medical conditions, or behavioral issues for both dogs and cats</li>
+          <li><strong>Pet Behavior:</strong> Aggressive or uncontrollable pets (dogs or cats) may require additional handling fees</li>
+          <li><strong>Safety First:</strong> We reserve the right to refuse service if a pet poses safety risks to staff or other pets</li>
+          <li><strong>Special Instructions:</strong> Please provide detailed notes about your pet's needs, preferences, or concerns</li>
+          <li><strong>Cat-Specific Requirements:</strong> Cats must be in appropriate carriers during transport and comfortable with handling</li>
+          <li><strong>Dog-Specific Requirements:</strong> Dogs must be leash-trained and socialized for group environments</li>
+        </ul>
+        
+        <h5>3. 💰 Service Pricing & Payment</h5>
+        <ul>
+          <li><strong>Service Prices:</strong>
+            <ul>
+              <li>Full Grooming - Dogs: From ₱600, Cats: From ₱700</li>
+              <li>Haircut & Styling - Dogs: From ₱400, Cats: From ₱500 (Dog Puppy Cut ₱400, Dog Lion Cut ₱500, Dog Teddy Bear Cut ₱450, Cat Comb Cut ₱500, Cat Belly Shave ₱450, Cat Lion Cut ₱550)</li>
+              <li>Bath & Blow Dry - Dogs: From ₱350, Cats: From ₱450 (add-ons available)</li>
+              <li>Dental Care & Tooth Brushing - Dogs: From ₱200, Cats: From ₱250</li>
+              <li>Ear Cleaning - Dogs: From ₱150, Cats: From ₱200</li>
+              <li>Spa Treatment - From ₱750 (both dogs and cats)</li>
+              <li>Flea & Tick Treatment - Dogs: From ₱400, Cats: From ₱500</li>
+              <li>Pet Boarding - From ₱450 per night (both dogs and cats)</li>
+              <li>Home Service - From ₱800 (both dogs and cats)</li>
+            </ul>
+          </li>
+          <li><strong>Variable Pricing:</strong> Final prices may vary based on pet size, coat condition, and behavior</li>
+          <li><strong>Additional Charges:</strong> Extra fees apply for severely matted coats, aggressive pets, or extended grooming time</li>
+          <li><strong>Payment Options:</strong> We accept cash payments at the shop and secure online payments</li>
+          <li><strong>Payment Due:</strong> Payment is due upon service completion</li>
+        </ul>
+        
+        <h5>4. 🏠 Home Service Policy</h5>
+        <ul>
+          <li><strong>Service Area:</strong> Home services available within designated areas</li>
+          <li><strong>Scheduling:</strong> Home services require advance booking and confirmed time slots</li>
+          <li><strong>Access:</strong> Safe and adequate workspace must be provided at your location</li>
+          <li><strong>Utilities:</strong> Access to water and electrical outlets required for equipment</li>
+        </ul>
+        
+        <h5>5. 🏨 Pet Boarding Terms</h5>
+        <ul>
+          <li><strong>Room Types:</strong> Standard and Deluxe rooms available with different amenities</li>
+          <li><strong>Check-in/Check-out:</strong> Specific times for drop-off and pickup</li>
+          <li><strong>Special Care:</strong> Additional fees for medication administration or special dietary needs</li>
+          <li><strong>Emergency Contact:</strong> You must provide emergency contact information</li>
+        </ul>
+        
+        <h5>6. 📸 Photo & Privacy Policy</h5>
+        <ul>
+          <li><strong>Before/After Photos:</strong> We may take photos for your pet's profile and our gallery</li>
+          <li><strong>Promotional Use:</strong> Photos may be used for marketing with your consent</li>
+          <li><strong>Pet Birthday Reminder:</strong> We'll send birthday greetings and special offers</li>
+          <li><strong>Data Protection:</strong> Your personal information is kept secure and confidential</li>
+        </ul>
+        
+        <h5>7. ⚠️ Liability & Responsibility</h5>
+        <ul>
+          <li><strong>Pre-existing Conditions:</strong> We are not responsible for pre-existing skin conditions, injuries, or health issues</li>
+          <li><strong>Grooming Risks:</strong> While we take utmost care, minor nicks or cuts can occur during grooming</li>
+          <li><strong>Behavioral Issues:</strong> Owners are responsible for disclosing aggressive behavior or anxiety</li>
+          <li><strong>Property Damage:</strong> Pet owners are liable for any damage caused by their pets to our facility</li>
+          <li><strong>Insurance:</strong> We maintain professional liability insurance for covered incidents</li>
+        </ul>
+        
+        <h5>8. 👥 Account & Pet Profile Management</h5>
+        <ul>
+          <li><strong>Account Information:</strong> You must provide accurate personal and pet information</li>
+          <li><strong>Multiple Pets:</strong> You can add multiple pets to your account</li>
+          <li><strong>Profile Updates:</strong> Keep pet information current, especially health conditions</li>
+          <li><strong>Groomer Preferences:</strong> You may request specific groomers based on availability</li>
+        </ul>
+        
+        <h5>9. 📞 Communication & Notifications</h5>
+        <ul>
+          <li><strong>SMS & Email:</strong> You consent to receive service-related messages</li>
+          <li><strong>Appointment Changes:</strong> We'll notify you of any schedule changes</li>
+          <li><strong>Marketing Communications:</strong> Special offers and updates (can opt out anytime)</li>
+        </ul>
+        
+        <h5>10. 💸 Refund & Satisfaction Policy</h5>
+        <ul>
+          <li><strong>Service Guarantee:</strong> We strive for 100% customer satisfaction</li>
+          <li><strong>Refund Requests:</strong> Must be made within 24 hours of service completion</li>
+          <li><strong>Partial Refunds:</strong> Available for incomplete services due to pet behavior issues</li>
+          <li><strong>No Refund Situations:</strong> Services completed as requested, no-shows, late cancellations</li>
+        </ul>
+        
+        <p><strong>By checking the agreement box and creating your account, you acknowledge that you have read, understood, and agree to be bound by these Terms and Conditions.</strong></p>
+      </div>
+      <div class="terms-modal-footer">
+        <button class="btn-accept-terms" onclick="acceptTerms()">Accept Terms</button>
+        <button class="btn-close-terms" onclick="hideTermsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="terms-modal" id="privacyModal">
+    <div class="terms-modal-content">
+      <div class="terms-modal-header">
+        <h3>FurCare Privacy Policy</h3>
+        <span class="close-modal" onclick="hidePrivacyModal()">&times;</span>
+      </div>
+      <div class="terms-modal-body">
+        <h4>🔒 Your Privacy is Important to Us</h4>
+        <p>This Privacy Policy explains how FurCare Pet Grooming collects, uses, and protects your information.</p>
+        
+        <h5>Information We Collect</h5>
+        <ul>
+          <li><strong>Personal Information:</strong> Name, email address, phone number, address</li>
+          <li><strong>Pet Information:</strong> Pet names, breeds, ages, health conditions, allergies, behavioral notes</li>
+          <li><strong>Service History:</strong> Appointment records, services received, groomer preferences</li>
+          <li><strong>Photos:</strong> Before and after grooming photos, pet gallery images</li>
+          <li><strong>Payment Information:</strong> Billing details (processed securely, not stored)</li>
+          <li><strong>Communication Records:</strong> SMS and email communications, special instructions</li>
+        </ul>
+        
+        <h5>How We Use Your Information</h5>
+        <ul>
+          <li><strong>Service Delivery:</strong> Schedule appointments, provide grooming services, manage bookings</li>
+          <li><strong>Communication:</strong> Send appointment confirmations, reminders, and updates via SMS and email</li>
+          <li><strong>Pet Care:</strong> Maintain health records, track grooming history, note special requirements</li>
+          <li><strong>Customer Service:</strong> Respond to inquiries, resolve issues, improve service quality</li>
+          <li><strong>Marketing:</strong> Send birthday greetings, special offers, and promotional updates (with consent)</li>
+          <li><strong>Safety:</strong> Maintain records for pet and staff safety, track vaccination status</li>
+        </ul>
+        
+        <h5>Information Sharing and Disclosure</h5>
+        <ul>
+          <li><strong>Staff Access:</strong> Only authorized staff members access your information for service purposes</li>
+          <li><strong>No Third-Party Sales:</strong> We do not sell, rent, or trade your personal information</li>
+          <li><strong>Service Providers:</strong> Trusted partners for SMS/email services (bound by confidentiality)</li>
+          <li><strong>Legal Requirements:</strong> May disclose information if required by law or legal process</li>
+          <li><strong>Emergency Situations:</strong> May contact emergency contacts for pet health/safety issues</li>
+        </ul>
+        
+        <h5>Photo and Image Policy</h5>
+        <ul>
+          <li><strong>Service Photos:</strong> Before/after photos for your pet's profile and service records</li>
+          <li><strong>Gallery Usage:</strong> Photos may be used in our gallery with your consent</li>
+          <li><strong>Marketing Use:</strong> Photos may be used for promotional purposes (you can opt out)</li>
+          <li><strong>Social Media:</strong> We may feature pets on social media with owner permission</li>
+        </ul>
+        
+        <h5>Data Security and Protection</h5>
+        <ul>
+          <li><strong>Secure Storage:</strong> Information stored in secure, encrypted databases</li>
+          <li><strong>Access Controls:</strong> Limited access to authorized personnel only</li>
+          <li><strong>Payment Security:</strong> Payment information processed through secure, encrypted systems</li>
+          <li><strong>Regular Updates:</strong> Security measures updated regularly to protect against threats</li>
+        </ul>
+        
+        <h5>Your Rights and Choices</h5>
+        <ul>
+          <li><strong>Access:</strong> You can request access to your personal information</li>
+          <li><strong>Correction:</strong> You can update or correct your information anytime</li>
+          <li><strong>Deletion:</strong> You can request deletion of your account (subject to legal requirements)</li>
+          <li><strong>Opt-out:</strong> You can opt out of marketing communications</li>
+          <li><strong>Photo Removal:</strong> You can request removal of your pet's photos from public galleries</li>
+        </ul>
+        
+        <h5>Data Retention</h5>
+        <ul>
+          <li><strong>Service Records:</strong> Maintained for ongoing pet care and legal requirements</li>
+          <li><strong>Inactive Accounts:</strong> Data retained for 3 years after last service</li>
+          <li><strong>Health Records:</strong> Pet health information kept for safety and continuity of care</li>
+          <li><strong>Legal Compliance:</strong> Some information retained as required by law</li>
+        </ul>
+        
+        <h5>Contact Information</h5>
+        <ul>
+          <li><strong>Privacy Questions:</strong> Contact us for any privacy-related concerns</li>
+          <li><strong>Data Requests:</strong> Submit requests for data access, correction, or deletion</li>
+          <li><strong>Opt-out Requests:</strong> Contact us to opt out of communications</li>
+        </ul>
+        
+        <h5>Changes to Privacy Policy</h5>
+        <ul>
+          <li><strong>Updates:</strong> We may update this policy periodically</li>
+          <li><strong>Notification:</strong> You'll be notified of significant changes</li>
+          <li><strong>Continued Use:</strong> Using our services after changes constitutes acceptance</li>
+        </ul>
+      </div>
+      <div class="terms-modal-footer">
+        <button class="btn-close-terms" onclick="hidePrivacyModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+<script src="loginreg.js"></script>
+  
+
+</body>
+</html>

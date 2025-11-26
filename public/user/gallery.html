@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery - FurCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/gallery.css">
+    <link rel="shortcut icon" type="image/x-icon" href="logo.png" />
+
+</head>
+<body>
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Grooming Gallery</h1>
+            <p>Browse beautiful transformations and get style inspiration</p>
+        </div>
+
+        <div class="filter-tabs">
+            <button class="filter-tab active" onclick="filterGallery('all')">All Photos</button>
+            <button class="filter-tab" onclick="filterGallery('dog')">Dogs</button>
+            <button class="filter-tab" onclick="filterGallery('cat')">Cats</button>
+        </div>
+
+        <div id="loadingState" class="loading-container">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading gallery...</p>
+        </div>
+
+        <div id="errorState" class="error-container" style="display: none;">
+            <i class="fas fa-exclamation-circle" style="font-size: 48px; color: #ef4444; margin-bottom: 20px;"></i>
+            <div id="errorMessage" style="white-space: pre-line; text-align: left; background: #fee; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ef4444;"></div>
+            <button onclick="loadGallery()" style="padding: 12px 24px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 600;">
+                <i class="fas fa-redo"></i> Retry Loading
+            </button>
+            <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;">
+                <strong>💡 Debug Info:</strong><br>
+                API URL: <code>http://localhost:3001/api/gallery</code><br>
+                <button onclick="testBackend()" style="margin-top: 10px; padding: 8px 16px; background: #ffc107; border: none; border-radius: 6px; cursor: pointer;">
+                    🧪 Test Backend Connection
+                </button>
+            </div>
+        </div>
+
+        <div id="galleryGrid" class="gallery-grid" style="display: none;">
+        </div>
+
+        <div id="emptyState" class="empty-container" style="display: none;">
+            <i class="fas fa-inbox"></i>
+            <p>No gallery items available at the moment</p>
+        </div>
+    </div>
+
+    <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+        <div class="lightbox-content" onclick="event.stopPropagation()">
+            <button class="close-lightbox" onclick="closeLightbox(event)">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="before-after-container">
+                <div class="before-after-item">
+                    <h3>BEFORE</h3>
+                    <img id="lightboxBefore" src="" alt="Before">
+                </div>
+                <div class="before-after-item">
+                    <h3>AFTER</h3>
+                    <img id="lightboxAfter" src="" alt="After">
+                </div>
+            </div>
+            <div class="lightbox-details" id="lightboxDetails">
+                <h2 id="lightboxTitle">Pet Name</h2>
+                <div id="lightboxInfo"></div>
+            </div>
+            <button class="close-modal-btn" onclick="closeLightbox(event)">
+                <i class="fas fa-times"></i> Close
+            </button>
+        </div>
+    </div>
+
+    <script src="header.js"></script>
+
+    <script>
+        const API_URL = 'http://localhost:3001/api/gallery';
+        let galleryItems = [];
+        let currentFilter = 'all';
+
+        async function loadGallery() {
+            const loadingState = document.getElementById('loadingState');
+            const errorState = document.getElementById('errorState');
+            const galleryGrid = document.getElementById('galleryGrid');
+            const emptyState = document.getElementById('emptyState');
+
+
+            loadingState.style.display = 'block';
+            errorState.style.display = 'none';
+            galleryGrid.style.display = 'none';
+            emptyState.style.display = 'none';
+
+            try {
+                
+                const testResponse = await fetch(API_URL, { 
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    mode: 'cors' 
+                }).catch(err => {
+                    throw new Error('Cannot connect to backend server. Is it running on http://localhost:3001?');
+                });
+
+
+                if (!testResponse.ok) {
+                    const errorText = await testResponse.text();
+                    throw new Error(`Server error: ${testResponse.status} - ${errorText}`);
+                }
+
+                const data = await testResponse.json();
+                console.log('📊 Data structure:', {
+                    success: data.success,
+                    dataLength: data.data?.length,
+                    hasData: !!data.data
+                });
+                
+                if (data.success) {
+                    galleryItems = data.data || [];
+                    
+                    loadingState.style.display = 'none';
+                    
+                    if (galleryItems.length === 0) {
+                        emptyState.style.display = 'block';
+                    } else {
+                        displayGallery(galleryItems);
+                        galleryGrid.style.display = 'grid';
+                    }
+                } else {
+                    throw new Error(data.message || 'API returned success: false');
+                }
+            } catch (error) {
+                
+                loadingState.style.display = 'none';
+                errorState.style.display = 'block';
+                
+                let errorMsg = '';
+                
+                if (error.message.includes('Cannot connect to backend')) {
+                    errorMsg = '🚫 Backend server is not running!\n\n';
+                    errorMsg += 'Steps to fix:\n';
+                    errorMsg += '1. Open terminal in your project folder\n';
+                    errorMsg += '2. Run: node server.js\n';
+                    errorMsg += '3. Wait for "Server running on port 3001"\n';
+                    errorMsg += '4. Click Retry button below';
+                } else if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
+                    errorMsg = '🚫 Cannot reach server!\n\n';
+                    errorMsg += 'Possible causes:\n';
+                    errorMsg += '• Backend not running (run: node server.js)\n';
+                    errorMsg += '• Wrong port (check if using port 3001)\n';
+                    errorMsg += '• CORS blocked (check backend CORS settings)';
+                } else if (error.message.includes('Server error')) {
+                    errorMsg = '⚠️ Server Error!\n\n' + error.message;
+                } else {
+                    errorMsg = '❌ Error: ' + error.message;
+                }
+                
+                document.getElementById('errorMessage').innerHTML = errorMsg.replace(/\n/g, '<br>');
+            }
+        }
+
+        function filterGallery(filter) {
+            currentFilter = filter;
+            
+            
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            let filtered = galleryItems;
+            
+            if (filter === 'dog' || filter === 'cat') {
+                filtered = galleryItems.filter(item => item.petType === filter);
+            }
+
+            displayGallery(filtered);
+        }
+
+        function displayGallery(items) {
+            const grid = document.getElementById('galleryGrid');
+            
+            if (items.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 60px; color: #999;">
+                        <div style="font-size: 60px; margin-bottom: 20px;">📷</div>
+                        <h2>No photos found</h2>
+                        <p>Check back later for more grooming photos</p>
+                    </div>
+                `;
+                return;
+            }
+
+
+            grid.innerHTML = items.map((item, index) => {
+                const itemJson = JSON.stringify(item)
+                    .replace(/'/g, "&#39;")
+                    .replace(/"/g, '&quot;');
+                
+                return `
+                    <div class="gallery-item" onclick='openLightbox(${itemJson})'>
+                        <div class="before-after-grid">
+                            <div class="before-after-image">
+                                <img src="${item.beforeImage}" 
+                                     alt="Before ${item.petName}"
+                                     loading="lazy"
+                                     onerror="this.src='images/placeholder.jpg'">
+                                <div class="image-label before">BEFORE</div>
+                            </div>
+                            <div class="before-after-image">
+                                <img src="${item.afterImage}" 
+                                     alt="After ${item.petName}"
+                                     loading="lazy"
+                                     onerror="this.src='images/placeholder.jpg'">
+                                <div class="image-label after">AFTER</div>
+                            </div>
+                        </div>
+                        <div class="gallery-info">
+                            <h3>${item.petName}</h3>
+                            <p><i class="fas fa-paw"></i> ${item.petType.charAt(0).toUpperCase() + item.petType.slice(1)}${item.breed ? ' - ' + item.breed : ''}</p>
+                            <p><i class="fas fa-cut"></i> ${item.serviceName}</p>
+                            ${item.style ? `<div class="style-tag">${item.style}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function openLightbox(item) {
+            
+            document.getElementById('lightboxBefore').src = item.beforeImage;
+            document.getElementById('lightboxAfter').src = item.afterImage;
+            document.getElementById('lightboxTitle').textContent = item.petName;
+            document.getElementById('lightboxInfo').innerHTML = `
+                <p><strong>Type:</strong> ${item.petType.charAt(0).toUpperCase() + item.petType.slice(1)}</p>
+                ${item.breed ? `<p><strong>Breed:</strong> ${item.breed}</p>` : ''}
+                <p><strong>Service:</strong> ${item.serviceName}</p>
+                ${item.style ? `<p><strong>Style:</strong> ${item.style}</p>` : ''}
+                ${item.description ? `<p><strong>Description:</strong> ${item.description}</p>` : ''}
+                <p><strong>Date:</strong> ${formatDate(item.createdAt)}</p>
+            `;
+
+            document.getElementById('lightbox').style.display = 'flex';
+        }
+
+        function closeLightbox(e) {
+            if (e) e.stopPropagation();
+            document.getElementById('lightbox').style.display = 'none';
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeLightbox();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            if (typeof loadNavigationHeader === 'function') {
+                loadNavigationHeader('gallery');
+            }
+            
+            if (typeof checkUserAuth === 'function') {
+                checkUserAuth();
+            }
+            
+            loadGallery();
+        }); 
+
+
+        async function testBackend() {
+            
+            const testUrls = [
+                'http://localhost:3001/api/gallery',
+                'http://localhost:3001',
+                'http://127.0.0.1:3001/api/gallery'
+            ];
+            
+            for (const url of testUrls) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                    
+                    if (url.includes('/api/gallery')) {
+                        const data = await response.json();
+                    }
+                } catch (err) {
+                }
+            }
+            
+        }
+    </script>
+</body>
+</html>

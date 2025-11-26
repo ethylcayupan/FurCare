@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Services - FurCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/services.css">
+    <link rel="shortcut icon" type="image/x-icon" href="logo.png" />
+
+
+</head>
+<body>
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Our Grooming Services</h1>
+            <p>Premium pet care services for your furry friends</p>
+        </div>
+
+        <div id="loadingState" class="loading-container">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading services...</p>
+        </div>
+
+        <div id="errorState" class="error-container" style="display: none;">
+            <i class="fas fa-exclamation-circle"></i>
+            <p id="errorMessage">Failed to load services</p>
+            <button onclick="loadServices()" class="btn-retry">Try Again</button>
+        </div>
+
+        <div id="servicesGrid" class="services-grid" style="display: none;">
+        </div>
+
+        <div id="emptyState" class="empty-container" style="display: none;">
+            <i class="fas fa-inbox"></i>
+            <p>No services available at the moment</p>
+        </div>
+    </div>
+
+    <div id="serviceModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <div id="modalBody">
+            </div>
+        </div>
+    </div>
+
+    <script src="header.js"></script>
+    <script>
+        loadNavigationHeader('services');
+
+        checkUserAuth();
+
+        const serviceIcons = {
+            'Full Grooming': '✂️',
+            'Haircut & Styling': '💇',
+            'Dental Care': '🦷',
+            'Bath & Blow Dry': '🛁',
+            'Ear Cleaning': '👂',
+            'Pet Boarding': '🏠',
+            'Spa Treatment': '💆',
+            'Flea & Tick Treatment': '🐛',
+            'Home Service': '🚗',
+            'Nail Trimming': '💅',
+            'default': '🐾'
+        };
+
+        let servicesData = []; 
+
+        document.addEventListener('DOMContentLoaded', loadServices);
+
+        async function loadServices() {
+            const loadingState = document.getElementById('loadingState');
+            const errorState = document.getElementById('errorState');
+            const servicesGrid = document.getElementById('servicesGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            try {
+                loadingState.style.display = 'block';
+                errorState.style.display = 'none';
+                servicesGrid.style.display = 'none';
+                emptyState.style.display = 'none';
+
+                const response = await fetch('/api/services');
+                const result = await response.json();
+
+                loadingState.style.display = 'none';
+
+                if (!result.success) {
+                    throw new Error(result.message || 'Failed to load services');
+                }
+
+                servicesData = result.data; 
+
+                if (!servicesData || servicesData.length === 0) {
+                    emptyState.style.display = 'block';
+                    return;
+                }
+
+                servicesGrid.innerHTML = servicesData.map(service => createServiceCard(service)).join('');
+                servicesGrid.style.display = 'grid';
+
+
+            } catch (error) {
+                loadingState.style.display = 'none';
+                errorState.style.display = 'block';
+                document.getElementById('errorMessage').textContent = error.message;
+            }
+        }
+
+        function createServiceCard(service) {
+            const icon = serviceIcons[service.serviceName] || serviceIcons['default'];
+
+            let priceText = '';
+            if (service.catPrice && service.catPrice !== service.dogPrice) {
+                priceText = `₱${service.dogPrice} (Dogs) / ₱${service.catPrice} (Cats)`;
+            } else {
+                priceText = `₱${service.dogPrice}`;
+            }
+
+            const hasStyles = service.hasStyles && service.styles && service.styles.length > 0;
+            const hasAddons = service.hasAddons && service.addons && service.addons.length > 0;
+            const hasDetails = hasStyles || hasAddons;
+
+            return `
+                <div class="service-card" data-service-id="${service._id}">
+                    <div class="service-icon">${icon}</div>
+                    <div class="service-content">
+                        <h3>${service.serviceName}</h3>
+                        <p>${service.description || 'Professional pet grooming service'}</p>
+                        
+                        ${hasStyles ? `
+                            <div class="quick-info">
+                                <i class="fas fa-cut"></i> ${service.styles.length} Styles Available
+                            </div>
+                        ` : ''}
+                        
+                        ${hasAddons ? `
+                            <div class="quick-info">
+                                <i class="fas fa-plus-circle"></i> ${service.addons.length} Add-ons Available
+                            </div>
+                        ` : ''}
+                        
+                        <div class="service-details">
+                            <span class="price-tag">${priceText}</span>
+                            <span class="duration-tag">
+                                <i class="fas fa-clock"></i> ${service.duration} min
+                            </span>
+                        </div>
+
+                        <div class="card-actions">
+                            ${hasDetails ? `
+                                <button class="btn-view" onclick="showServiceDetails('${service._id}')">
+                                    <i class="fas fa-info-circle"></i> View Details
+                                </button>
+                            ` : ''}
+                            <button class="btn-book" onclick="bookService('${service._id}', '${service.serviceName.replace(/'/g, "\\'")}')">
+                                <i class="fas fa-calendar-plus"></i> Book Now
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function showServiceDetails(serviceId) {
+            document.getElementById('modalBody').innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 48px; color: #667eea;"></i>
+                    <p style="margin-top: 15px; color: #6b7280;">Loading service details...</p>
+                </div>
+            `;
+            document.getElementById('serviceModal').style.display = 'flex';
+
+            try {
+                const response = await fetch(`/api/services/${serviceId}`);
+                const result = await response.json();
+                
+                if (!result.success) {
+                    throw new Error('Failed to load service details');
+                }
+                
+                const service = result.data;
+                const icon = serviceIcons[service.serviceName] || serviceIcons['default'];
+                
+                let modalContent = `
+                    <div class="modal-header">
+                        <div class="modal-icon">${icon}</div>
+                        <h2>${service.serviceName}</h2>
+                    <p class="modal-description" style="color: white;">${service.description || 'Professional pet grooming service'}</p>                    </div>
+
+                    <div class="modal-info">
+                        <div class="info-item">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span><strong>Base Price:</strong> ₱${service.dogPrice} (Dogs) ${service.catPrice && service.catPrice !== service.dogPrice ? `/ ₱${service.catPrice} (Cats)` : ''}</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock"></i>
+                            <span><strong>Duration:</strong> ${service.duration} minutes</span>
+                        </div>
+                    </div>
+                `;
+
+                if (service.hasStyles && service.styles && service.styles.length > 0) {
+                    modalContent += `
+                        <div class="modal-section">
+                            <h3><i class="fas fa-cut"></i> Available Styles</h3>
+                            <div class="styles-grid">
+                                ${service.styles.map(style => `
+                                    <div class="style-card">
+                                        ${style.imageUrl ? `
+                                            <div class="style-image">
+                                                <img src="${style.imageUrl}" alt="${style.name}" onerror="this.parentElement.innerHTML='<div class=\\'no-image\\'><i class=\\'fas fa-image\\'></i></div>'">
+                                            </div>
+                                        ` : `
+                                            <div class="style-image">
+                                                <div class="no-image"><i class="fas fa-image"></i></div>
+                                            </div>
+                                        `}
+                                        <div class="style-info">
+                                            <h4>${style.name}</h4>
+                                            <p class="style-pet-type">
+                                                <i class="fas fa-paw"></i> For ${style.petType === 'dog' ? 'Dogs' : 'Cats'}
+                                            </p>
+                                            ${style.description ? `<p class="style-desc">${style.description}</p>` : ''}
+                                            <div class="style-price">₱${style.price}</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (service.hasAddons && service.addons && service.addons.length > 0) {
+                    modalContent += `
+                        <div class="modal-section">
+                            <h3><i class="fas fa-plus-circle"></i> Available Add-ons</h3>
+                            <div class="addons-list">
+                                ${service.addons.map(addon => `
+                                    <div class="addon-item">
+                                        <div class="addon-info">
+                                            <h4>${addon.name}</h4>
+                                            ${addon.description ? `<p>${addon.description}</p>` : ''}
+                                        </div>
+                                        <div class="addon-price">+₱${addon.price}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                modalContent += `
+                    <div class="modal-footer">
+                        <button class="btn-book-modal" onclick="bookServiceFromModal('${service._id}', '${service.serviceName.replace(/'/g, "\\'")}')">
+                            <i class="fas fa-calendar-check"></i> Book This Service
+                        </button>
+                    </div>
+                `;
+
+                document.getElementById('modalBody').innerHTML = modalContent;
+                
+            } catch (error) {
+                document.getElementById('modalBody').innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <i class="fas fa-exclamation-circle" style="font-size: 48px; color: #ef4444;"></i>
+                        <p style="margin-top: 15px; color: #ef4444; font-weight: 600;">Failed to load service details</p>
+                        <p style="color: #6b7280; font-size: 14px; margin-top: 10px;">${error.message}</p>
+                        <button onclick="closeModal()" style="margin-top: 20px; padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer;">Close</button>
+                    </div>
+                `;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('serviceModal').style.display = 'none';
+        }
+
+        function bookService(serviceId, serviceName) {
+            localStorage.setItem('selectedServiceId', serviceId);
+            localStorage.setItem('selectedServiceName', serviceName);
+            window.location.href = 'appointment.html';
+        }
+
+        function bookServiceFromModal(serviceId, serviceName) {
+            closeModal();
+            bookService(serviceId, serviceName);
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('serviceModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+
+</body>
+</html>
+
+

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Pets - FurCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/pets.css">
+     <link rel="shortcut icon" type="image/x-icon" href="logo.png" />
+
+</head>
+<body>
+    <div class="main-content">
+        <div class="page-header">
+            <h1>My Pets</h1>
+            <p>Manage and organize your furry friends</p>
+        </div>
+
+        <div class="page-header-with-btn">
+            <button class="btn-add" onclick="openAddModal()">
+                <i class="fas fa-plus"></i> Add New Pet
+            </button>
+        </div>
+
+        <div id="loadingState" class="loading-container">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading pets...</p>
+        </div>
+
+        <div id="errorState" class="error-container" style="display: none;">
+            <i class="fas fa-exclamation-circle"></i>
+            <p id="errorMessage">Failed to load pets</p>
+        </div>
+
+        <div id="petsGrid" class="pets-grid" style="display: none;"></div>
+
+        <div id="emptyState" class="empty-container" style="display: none;">
+            <i class="fas fa-inbox"></i>
+            <p>No pets added yet. Click "Add New Pet" to get started!</p>
+        </div>
+    </div>
+
+    <div id="petModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Pet</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="petForm" onsubmit="savePet(event)">
+                    <div class="form-group">
+                        <label>Pet Name *</label>
+                        <input type="text" id="petName" required placeholder="e.g., Buddy">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Pet Type *</label>
+                        <select id="petType" required>
+                            <option value="">-- Select Type --</option>
+                            <option value="dog">Dog</option>
+                            <option value="cat">Cat</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Breed *</label>
+                        <input type="text" id="petBreed" required placeholder="e.g., Golden Retriever">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Age (years) *</label>
+                        <input type="number" id="petAge" required placeholder="e.g., 3" min="0" step="1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Birthday *</label>
+                        <input type="date" id="petBirthday" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Allergies</label>
+                        <div class="allergy-input-container">
+                            <input type="text" id="allergyInput" placeholder="e.g., Chicken, Dairy">
+                            <button type="button" class="btn-add-allergy" onclick="addAllergy()">Add</button>
+                        </div>
+                        <div class="allergies-list" id="allergiesList"></div>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">Save Pet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="header.js"></script>
+    <script>
+        const API_URL = 'http://localhost:3001/api';
+        let pets = [];
+        let editingPetId = null;
+
+        if (typeof loadNavigationHeader === 'function') {
+            loadNavigationHeader('pets');
+        }
+
+        if (typeof checkUserAuth === 'function') {
+            checkUserAuth();
+        }
+
+        function checkPetAuth() {
+            const token = localStorage.getItem('furcare_token');
+            if (!token) {
+                showMessage('Please log in first', 'error');
+                window.location.href = '../loginreg.html';
+                return false;
+            }
+            return true;
+        }
+
+        function showMessage(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `message-toast ${type}`;
+            
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            toast.innerHTML = `
+                <i class="fas ${icon}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('show'), 100);
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        async function loadPets() {
+            if (!checkPetAuth()) return;
+            
+            const loadingState = document.getElementById('loadingState');
+            const errorState = document.getElementById('errorState');
+            const petsGrid = document.getElementById('petsGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            loadingState.style.display = 'block';
+            errorState.style.display = 'none';
+            petsGrid.style.display = 'none';
+            emptyState.style.display = 'none';
+
+            try {
+                const token = localStorage.getItem('furcare_token');
+                
+                const response = await fetch(`${API_URL}/pets`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                
+                loadingState.style.display = 'none';
+
+                if (data.success) {
+                    pets = data.pets || [];
+                    
+                    if (pets.length === 0) {
+                        emptyState.style.display = 'block';
+                    } else {
+                        displayPets();
+                        petsGrid.style.display = 'grid';
+                    }
+                } else {
+                    throw new Error(data.message || 'Failed to load pets');
+                }
+            } catch (error) {
+                loadingState.style.display = 'none';
+                errorState.style.display = 'block';
+                document.getElementById('errorMessage').textContent = error.message;
+            }
+        }
+
+        function displayPets() {
+            const grid = document.getElementById('petsGrid');
+            
+            if (!pets || pets.length === 0) {
+                grid.innerHTML = `
+                    <div class="no-pets">
+                        <div class="no-pets-icon">🐾</div>
+                        <h2>No pets yet</h2>
+                        <p>Add your first pet to get started</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = pets.map(pet => {
+                const icon = pet.type === 'dog' ? '🐕' : '🐱';
+                const birthdayDate = new Date(pet.birthday);
+                const today = new Date();
+                const isBirthdayMonth = birthdayDate.getMonth() === today.getMonth();
+                
+                return `
+                    <div class="pet-card">
+                        <div class="pet-header">
+                            <div class="pet-avatar">${icon}</div>
+                            <h3>${pet.name}</h3>
+                            <p>${pet.breed}</p>
+                            ${isBirthdayMonth ? '<div style="background: #fff; color: #667eea; padding: 5px 10px; border-radius: 20px; margin-top: 10px; font-size: 0.85rem;">🎂 Birthday this month!</div>' : ''}
+                        </div>
+                        <div class="pet-body">
+                            <div class="pet-info">
+                                <span class="info-label">Type</span>
+                                <span class="info-value">${pet.type.charAt(0).toUpperCase() + pet.type.slice(1)}</span>
+                            </div>
+                            <div class="pet-info">
+                                <span class="info-label">Age</span>
+                                <span class="info-value">${pet.age} ${pet.age === 1 ? 'year' : 'years'} old</span>
+                            </div>
+                            <div class="pet-info">
+                                <span class="info-label">Birthday</span>
+                                <span class="info-value">${birthdayDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                            </div>
+                            ${pet.allergies && pet.allergies.length > 0 ? `
+                                <div class="pet-info" style="display: block;">
+                                    <span class="info-label">Allergies</span>
+                                    <span class="info-value" style="display: block; margin-top: 5px;">${pet.allergies.join(', ')}</span>
+                                </div>
+                            ` : ''}
+                            <div class="pet-actions">
+                                <button class="btn btn-edit" onclick="editPet('${pet._id}')">✏️ Edit</button>
+                                <button class="btn btn-delete" onclick="showDeleteModal('${pet._id}', '${pet.name}')">🗑️ Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openAddModal() {
+            editingPetId = null;
+            document.getElementById('modalTitle').textContent = 'Add New Pet';
+            document.getElementById('petForm').reset();
+            document.getElementById('allergiesList').innerHTML = '';
+            document.getElementById('petModal').style.display = 'flex';
+        }
+
+        function editPet(id) {
+            const pet = pets.find(p => p._id === id);
+            if (!pet) return;
+
+            editingPetId = id;
+            document.getElementById('modalTitle').textContent = 'Edit Pet';
+            document.getElementById('petName').value = pet.name;
+            document.getElementById('petType').value = pet.type;
+            document.getElementById('petBreed').value = pet.breed;
+            document.getElementById('petAge').value = pet.age;
+            document.getElementById('petBirthday').value = pet.birthday.split('T')[0];
+            
+            const allergiesList = document.getElementById('allergiesList');
+            allergiesList.innerHTML = '';
+            if (pet.allergies && pet.allergies.length > 0) {
+                pet.allergies.forEach(allergy => {
+                    addAllergyTag(allergy);
+                });
+            }
+            
+            document.getElementById('petModal').style.display = 'flex';
+        }
+
+        function showDeleteModal(id, petName) {
+            const modal = document.createElement('div');
+            modal.className = 'logout-modal';
+            modal.innerHTML = `
+                <div class="modal-backdrop"></div>
+                <div class="logout-modal-content">
+                    <div class="modal-icon">
+                        <i class="fas fa-trash-alt"></i>
+                    </div>
+                    <h2>Delete Pet?</h2>
+                    <p>Are you sure you want to delete <strong>${petName}</strong>?<br><br>This action cannot be undone.</p>
+                    <div class="modal-actions">
+                        <button class="btn-cancel" onclick="closeDeleteModal()">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                        <button class="btn-confirm" onclick="confirmDelete('${id}')">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            modal.querySelector('.modal-backdrop').onclick = closeDeleteModal;
+        }
+
+        function closeDeleteModal() {
+            const modal = document.querySelector('.logout-modal');
+            if (modal) {
+                modal.style.animation = 'modalFadeIn 0.2s ease reverse';
+                setTimeout(() => modal.remove(), 200);
+            }
+        }
+
+        async function confirmDelete(id) {
+            const modal = document.querySelector('.logout-modal');
+            const actions = modal.querySelector('.modal-actions');
+            
+            actions.innerHTML = `
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <span>Deleting...</span>
+                </div>
+            `;
+            
+            try {
+                const token = localStorage.getItem('furcare_token');
+                const response = await fetch(`${API_URL}/pets/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                closeDeleteModal();
+                
+                if (data.success) {
+                    showMessage('Pet deleted successfully!', 'success');
+                    loadPets();
+                } else {
+                    showMessage('Error: ' + data.message, 'error');
+                }
+            } catch (error) {
+                closeDeleteModal();
+                showMessage('Failed to delete pet', 'error');
+            }
+        }
+
+        async function savePet(e) {
+            e.preventDefault();
+
+            const allergiesList = document.getElementById('allergiesList');
+            const allergyTags = allergiesList.querySelectorAll('.allergy-tag');
+            const allergies = Array.from(allergyTags).map(tag => tag.textContent.replace('×', '').trim());
+
+            const petData = {
+                name: document.getElementById('petName').value,
+                type: document.getElementById('petType').value,
+                breed: document.getElementById('petBreed').value,
+                age: parseInt(document.getElementById('petAge').value),
+                birthday: document.getElementById('petBirthday').value,
+                allergies: allergies
+            };
+
+
+            try {
+                const token = localStorage.getItem('furcare_token');
+                const url = editingPetId ? `${API_URL}/pets/${editingPetId}` : `${API_URL}/pets`;
+                const method = editingPetId ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(petData)
+                });
+
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    const message = editingPetId ? 'Pet updated successfully!' : 'Pet added successfully!';
+                    showMessage(message, 'success');
+                    closeModal();
+                    loadPets();
+                } else {
+                    showMessage('Error: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Failed to save pet', 'error');
+            }
+        }
+
+        function addAllergy() {
+            const input = document.getElementById('allergyInput');
+            const allergy = input.value.trim();
+            
+            if (allergy) {
+                addAllergyTag(allergy);
+                input.value = '';
+            }
+        }
+
+        function addAllergyTag(allergy) {
+            const allergiesList = document.getElementById('allergiesList');
+            const tag = document.createElement('div');
+            tag.className = 'allergy-tag';
+            tag.innerHTML = `${allergy} <span onclick="this.parentElement.remove()">×</span>`;
+            allergiesList.appendChild(tag);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const allergyInput = document.getElementById('allergyInput');
+            if (allergyInput) {
+                allergyInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addAllergy();
+                    }
+                });
+            }
+        });
+
+        function closeModal() {
+            document.getElementById('petModal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('petModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        loadPets();
+    </script>
+    
+</body>
+</html>

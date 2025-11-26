@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FurCare - Groomers Management</title>
+    <link rel="stylesheet" href="css/staff.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="images/logo.png" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="shortcut icon" type="image/x-icon" href="logo.png" />
+
+</head>
+<body>
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <div class="admin-container">
+        <iframe src="sidebar.html" id="sidebarFrame"></iframe>
+        
+        <main class="main-content">
+            <div class="page-header">
+                <div class="page-info">
+                    <h1>Groomers</h1>
+                    <p>Manage your team of professional groomers</p>
+                </div>
+                <button class="add-staff-btn" onclick="openAddStaffModal()">
+                    <i class="fas fa-user-plus"></i> Add Groomer
+                </button>
+            </div>
+
+            <div class="staff-grid" id="staffGrid">
+            </div>
+        </main>
+    </div>
+
+    <div id="staffModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add Groomer</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            
+            <form id="staffForm" onsubmit="saveStaff(event)">
+                <input type="hidden" id="staffId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">First Name *</label>
+                        <input type="text" id="firstName" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="lastName">Last Name *</label>
+                        <input type="text" id="lastName" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Phone *</label>
+                        <input type="tel" id="phone" class="form-control" required 
+                               pattern="09[0-9]{9}" 
+                               maxlength="11"
+                               title="Phone number must start with 09 and be 11 digits">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="experience">Years of Experience</label>
+                    <input type="number" id="experience" class="form-control" min="0" max="50">
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Groomer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+const API_URL = 'http://localhost:3001/api/staff';
+const USE_API = true;
+
+let staff = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadStaff();
+    setupPhoneValidation();
+});
+
+function setupPhoneValidation() {
+    const phoneInput = document.getElementById('phone');
+    
+    phoneInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        
+        if (value.length > 0 && !value.startsWith('09')) {
+            if (value.startsWith('9')) {
+                value = '0' + value;
+            } else if (value.startsWith('0') && value[1] !== '9') {
+                value = '09' + value.substring(1);
+            } else {
+                value = '09' + value;
+            }
+        }
+        
+        if (value.length > 11) {
+            value = value.substring(0, 11);
+        }
+        
+        e.target.value = value;
+    });
+
+    phoneInput.addEventListener('blur', function(e) {
+        const value = e.target.value;
+        if (value && value.length !== 11) {
+            e.target.setCustomValidity('Phone number must be exactly 11 digits');
+            e.target.reportValidity();
+        } else if (value && !value.startsWith('09')) {
+            e.target.setCustomValidity('Phone number must start with 09');
+            e.target.reportValidity();
+        } else {
+            e.target.setCustomValidity('');
+        }
+    });
+
+    phoneInput.addEventListener('keypress', function(e) {
+        if (!/[0-9]/.test(e.key) && e.key !== 'Backspace' && e.key !== 'Delete') {
+            e.preventDefault();
+        }
+    });
+}
+
+async function loadStaff() {
+    if (USE_API) {
+        try {
+            showLoadingState();
+            const response = await fetch(API_URL);
+            const result = await response.json();
+            
+            if (result.success) {
+                staff = result.data;
+                renderStaff();
+            } else {
+                showMessage('Failed to load groomers', 'error');
+            }
+        } catch (error) {
+            showMessage('Error connecting to server.', 'error');
+        }
+    }
+}
+
+function showLoadingState() {
+    const grid = document.getElementById('staffGrid');
+    grid.innerHTML = `
+        <div class="loading-state">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading groomers...</p>
+        </div>
+    `;
+}
+
+function renderStaff() {
+    const grid = document.getElementById('staffGrid');
+    
+    if (staff.length === 0) {
+        grid.innerHTML = `
+            <div class="empty-state">
+                <i class="fas fa-users"></i>
+                <h3>No Groomers Yet</h3>
+                <p>Start building your team by adding your first groomer.</p>
+                <button class="add-staff-btn" onclick="openAddStaffModal()">
+                    <i class="fas fa-user-plus"></i> Add Groomer
+                </button>
+            </div>
+        `;
+        return;
+    }
+
+    grid.innerHTML = staff.map(member => {
+        const initials = (member.firstName[0] + member.lastName[0]).toUpperCase();
+        
+        return `
+            <div class="staff-card ${member.isActive ? '' : 'inactive'}">
+                <span class="status-badge ${member.isActive ? 'active' : 'inactive'}">
+                    ${member.isActive ? 'Active' : 'Inactive'}
+                </span>
+                
+                <div class="staff-header">
+                    <div class="staff-avatar">${initials}</div>
+                    <div class="staff-info">
+                        <h3>${member.firstName} ${member.lastName}</h3>
+                        <span class="staff-role">Groomer</span>
+                    </div>
+                </div>
+
+                <div class="staff-details">
+                    <div class="detail-item">
+                        <i class="fas fa-envelope"></i>
+                        <span>${member.email}</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-phone"></i>
+                        <span>${member.phone}</span>
+                    </div>
+                    ${member.experience ? `
+                        <div class="detail-item">
+                            <i class="fas fa-award"></i>
+                            <span>${member.experience} years experience</span>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <div class="staff-actions">
+                    <button class="btn btn-primary" onclick='editStaff(${JSON.stringify(member).replace(/'/g, "&apos;")})'>
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <button class="btn ${member.isActive ? 'btn-danger' : 'btn-success'}" 
+                        onclick="toggleStaff('${member._id}', ${member.isActive}, '${member.firstName}', '${member.lastName}')">
+                        <i class="fas fa-${member.isActive ? 'times' : 'check'}"></i>
+                        ${member.isActive ? 'Deactivate' : 'Activate'}
+                    </button>
+                    <button class="btn btn-danger" 
+                        onclick="deleteStaff('${member._id}', '${member.firstName}', '${member.lastName}')">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function openAddStaffModal() {
+    document.getElementById('modalTitle').textContent = 'Add Groomer';
+    document.getElementById('staffForm').reset();
+    document.getElementById('staffId').value = '';
+    document.getElementById('staffModal').style.display = 'block';
+}
+
+function editStaff(member) {
+    document.getElementById('modalTitle').textContent = 'Edit Groomer';
+    document.getElementById('staffId').value = member._id;
+    document.getElementById('firstName').value = member.firstName;
+    document.getElementById('lastName').value = member.lastName;
+    document.getElementById('email').value = member.email;
+    document.getElementById('phone').value = member.phone;
+    document.getElementById('experience').value = member.experience || '';
+    
+    document.getElementById('staffModal').style.display = 'block';
+}
+
+async function saveStaff(event) {
+    event.preventDefault();
+    
+    const phone = document.getElementById('phone').value;
+    if (phone.length !== 11 || !phone.startsWith('09')) {
+        showMessage('Phone number must start with 09 and be exactly 11 digits', 'error');
+        return;
+    }
+    
+    const staffId = document.getElementById('staffId').value;
+    const staffData = {
+        firstName: document.getElementById('firstName').value,
+        lastName: document.getElementById('lastName').value,
+        email: document.getElementById('email').value,
+        phone: phone,
+        role: 'groomer', 
+        experience: parseInt(document.getElementById('experience').value) || 0,
+        isActive: true
+    };
+
+    if (USE_API) {
+        try {
+            let response;
+            if (staffId) {
+                response = await fetch(`${API_URL}/${staffId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(staffData)
+                });
+            } else {
+                response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(staffData)
+                });
+            }
+
+            const result = await response.json();
+            
+            if (result.success) {
+                showMessage(staffId ? 'Groomer updated!' : 'Groomer added!', 'success');
+                closeModal();
+                loadStaff();
+            } else {
+                showMessage(result.message || 'Failed to save groomer', 'error');
+            }
+        } catch (error) {
+            showMessage('Error connecting to server.', 'error');
+        }
+    }
+}
+
+function deleteStaff(staffId, firstName, lastName) {
+    const modal = document.createElement('div');
+    modal.className = 'logout-modal';
+    modal.innerHTML = `
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-icon" style="color: #ef4444;">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                </svg>
+            </div>
+            <h2>Delete Groomer</h2>
+            <p>Are you sure you want to permanently delete <strong>${firstName} ${lastName}</strong>? This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn-confirm" style="background: #ef4444;" onclick="confirmDeleteStaff('${staffId}')">
+                    Delete Permanently
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+    modal.querySelector('.modal-backdrop').onclick = closeDeleteModal;
+}
+
+function closeDeleteModal() {
+    const modal = document.querySelector('.logout-modal');
+    if (modal) {
+        modal.style.animation = 'modalFadeIn 0.3s ease reverse';
+        setTimeout(() => modal.remove(), 300);
+    }
+}
+
+async function confirmDeleteStaff(staffId) {
+    const modal = document.querySelector('.logout-modal');
+    const actions = modal.querySelector('.modal-actions');
+    
+    actions.innerHTML = `
+        <div class="loading-state">
+            <div class="spinner"></div>
+            <span>Deleting...</span>
+        </div>
+    `;
+    
+    try {
+        const response = await fetch(`${API_URL}/${staffId}?permanent=true`, {
+            method: 'DELETE'
+        });
+
+        const result = await response.json();
+        
+        setTimeout(() => {
+            closeDeleteModal();
+            if (result.success) {
+                showMessage('Groomer deleted permanently!', 'success');
+                loadStaff();
+            } else {
+                showMessage(result.message || 'Failed to delete', 'error');
+            }
+        }, 800);
+    } catch (error) {
+        setTimeout(() => {
+            closeDeleteModal();
+            showMessage('Error connecting to server.', 'error');
+        }, 800);
+    }
+}
+
+function toggleStaff(staffId, isActive, firstName, lastName) {
+    const action = isActive ? 'deactivate' : 'activate';
+    const actionTitle = isActive ? 'Deactivate Groomer' : 'Activate Groomer';
+    const actionVerb = isActive ? 'deactivating' : 'activating';
+    const actionPast = isActive ? 'deactivated' : 'activated';
+    
+    const modal = document.createElement('div');
+    modal.className = 'logout-modal';
+    modal.innerHTML = `
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    ${isActive ? 
+                        '<path d="M18 6L6 18M6 6l12 12"/>' : 
+                        '<polyline points="20 6 9 17 4 12"/>'}
+                </svg>
+            </div>
+            <h2>${actionTitle}</h2>
+            <p>Are you sure you want to ${action} <strong>${firstName} ${lastName}</strong>?</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeToggleModal()">Cancel</button>
+                <button class="btn-confirm" onclick="confirmToggleStaff('${staffId}', ${isActive}, '${actionVerb}', '${actionPast}')">
+                    ${isActive ? 'Deactivate' : 'Activate'}
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+    modal.querySelector('.modal-backdrop').onclick = closeToggleModal;
+}
+
+function closeToggleModal() {
+    const modal = document.querySelector('.logout-modal');
+    if (modal) {
+        modal.style.animation = 'modalFadeIn 0.3s ease reverse';
+        setTimeout(() => modal.remove(), 300);
+    }
+}
+
+async function confirmToggleStaff(staffId, isActive, actionVerb, actionPast) {
+    const modal = document.querySelector('.logout-modal');
+    const actions = modal.querySelector('.modal-actions');
+    
+    actions.innerHTML = `
+        <div class="loading-state">
+            <div class="spinner"></div>
+            <span>${actionVerb.charAt(0).toUpperCase() + actionVerb.slice(1)}...</span>
+        </div>
+    `;
+    
+    try {
+        const response = await fetch(`${API_URL}/${staffId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ isActive: !isActive })
+        });
+
+        const result = await response.json();
+        
+        setTimeout(() => {
+            closeToggleModal();
+            if (result.success) {
+                showMessage(`Groomer ${actionPast}!`, 'success');
+                loadStaff();
+            } else {
+                showMessage(result.message || 'Failed to update', 'error');
+            }
+        }, 800);
+    } catch (error) {
+        setTimeout(() => {
+            closeToggleModal();
+            showMessage('Error connecting to server.', 'error');
+        }, 800);
+    }
+}
+
+function closeModal() {
+    document.getElementById('staffModal').style.display = 'none';
+}
+
+function toggleSidebar() {
+    const iframe = document.getElementById('sidebarFrame');
+    const overlay = document.getElementById('sidebarOverlay');
+    iframe.classList.toggle('active');
+    overlay.classList.toggle('active');
+}
+
+function closeSidebar() {
+    const iframe = document.getElementById('sidebarFrame');
+    const overlay = document.getElementById('sidebarOverlay');
+    iframe.classList.remove('active');
+    overlay.classList.remove('active');
+}
+
+function showMessage(message, type = 'success') {
+    const messageDiv = document.createElement('div');
+    messageDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        padding: 15px 25px;
+        border-radius: 12px;
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        transform: translateX(400px);
+        transition: all 0.3s ease;
+    `;
+    
+    messageDiv.style.background = type === 'success' 
+        ? 'linear-gradient(135deg, #10b981, #059669)' 
+        : 'linear-gradient(135deg, #ef4444, #dc2626)';
+    
+    const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+    messageDiv.innerHTML = `<i class="fas ${icon}"></i> ${message}`;
+    document.body.appendChild(messageDiv);
+    
+    setTimeout(() => messageDiv.style.transform = 'translateX(0)', 100);
+    setTimeout(() => {
+        messageDiv.style.transform = 'translateX(400px)';
+        setTimeout(() => messageDiv.remove(), 300);
+    }, 3000);
+}
+
+window.onclick = function(event) {
+    const modal = document.getElementById('staffModal');
+    if (event.target === modal) {
+        closeModal();
+    }
+}
+
+function logout() {
+            const modal = document.createElement('div');
+            modal.className = 'logout-modal';
+            modal.innerHTML = `
+                <div class="modal-backdrop"></div>
+                <div class="modal-content">
+                    <div class="modal-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16,17 21,12 16,7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                    </div>
+                    <h2>Sign Out</h2>
+                    <p>Are you sure you want to sign out of FurCare Admin?</p>
+                    <div class="modal-actions">
+                        <button class="btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+                        <button class="btn-confirm" onclick="confirmLogout()">Sign Out</button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+            modal.querySelector('.modal-backdrop').onclick = closeLogoutModal;
+        }
+
+        function closeLogoutModal() {
+            const modal = document.querySelector('.logout-modal');
+            if (modal) {
+                modal.style.animation = 'modalFadeIn 0.2s ease reverse';
+                setTimeout(() => modal.remove(), 200);
+            }
+        }
+
+        function confirmLogout() {
+            const modal = document.querySelector('.logout-modal');
+            const actions = modal.querySelector('.modal-actions');
+            
+            actions.innerHTML = `
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <span>Signing out...</span>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                localStorage.removeItem('furcare_token');
+                localStorage.removeItem('furcare_user');
+                sessionStorage.removeItem('furcare_token');
+                sessionStorage.removeItem('furcare_user');
+                window.location.href = '../index.html';
+            }, 800);
+        }
+    </script>
+</body>
+</html>

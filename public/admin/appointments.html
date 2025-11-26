@@ -1,0 +1,2017 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FurCare - Appointments Management</title>
+    <link rel="shortcut icon" type="image/x-icon" href="images/logo.png" />
+    <link rel="stylesheet" href="css/appointments.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()"> 
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <div class="admin-container">
+        <iframe src="sidebar.html" id="sidebarFrame"></iframe>
+        
+        <main class="main-content">
+            <div class="page-header">
+                <div class="header-top">
+                    <div>
+                        <h1>Appointments</h1>
+                        <p style="color: #6b7280; font-size: 1.1rem; margin-top: 5px;">Manage all your grooming appointments and pet boarding</p>
+                    </div>
+                    <div class="header-buttons">
+                        <button id="paymentSettingsButton" onclick="openPaymentSettingsModal()" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 12px 24px; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">
+                            <i class="fas fa-credit-card"></i> Payment Settings
+                        </button>
+                        
+                        <button class="refresh-btn" onclick="loadAppointments()" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 12px 24px; border: none; border-radius: 12px; cursor: pointer; font-weight: 600;">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <h3 id="totalAppointments">0</h3>
+                        <p>Active Appointments</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3 id="todayAppointments">0</h3>
+                        <p>Today's Appointments</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3 id="pendingAppointments">0</h3>
+                        <p>Pending</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3 id="completedAppointments">0</h3>
+                        <p>Completed</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="view-tabs">
+                <button class="view-tab active" onclick="switchView('appointments')" data-view="appointments">
+                    <i class="fas fa-calendar-check"></i> Appointments
+                </button>
+                <button class="view-tab" onclick="switchView('history')" data-view="history">
+                    <i class="fas fa-history"></i> History
+                </button>
+                <button class="view-tab" onclick="switchView('boarding')" data-view="boarding">
+                    <i class="fas fa-home"></i> Pet Boarding
+                </button>
+                <button class="view-tab" onclick="switchView('boarding-history')" data-view="boarding-history">
+                    <i class="fas fa-archive"></i> Boarding History
+                </button>
+            </div>
+
+            <div class="filters-bar">
+                <div class="filter-group">
+                    <label>Status</label>
+                    <select id="statusFilter" onchange="filterAppointments()">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="in-progress">In Progress</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Date</label>
+                    <input type="date" id="dateFilter" onchange="filterAppointments()">
+                </div>
+                <div class="filter-group">
+                    <label>Search</label>
+                    <input type="text" id="searchFilter" oninput="filterAppointments()">
+                </div>
+            </div>
+
+            <div class="appointments-container">
+                <div id="appointmentsTableContainer">
+                    <div class="loading-spinner">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 48px; color: #667eea;"></i>
+                        <p style="margin-top: 20px; color: #6b7280;">Loading appointments...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="paymentSettingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-credit-card"></i> Payment Settings</h3>
+                <span class="close" onclick="closePaymentSettingsModal()">&times;</span>
+            </div>
+            
+            <div class="payment-settings-content" style="padding: 30px;">
+                <p style="color: #6b7280; margin-bottom: 25px;">Enable payment methods and configure your account details for cashless payments</p>
+                
+                <div style="display: grid; gap: 20px;">
+                    <div class="payment-method-card" id="cardMethodCard">
+                        <div class="payment-method-header">
+                            <div class="payment-method-info">
+                                <div class="payment-icon" style="background: linear-gradient(135deg, #007DFF, #0055FF);">💳</div>
+                                <div>
+                                    <h4>Credit/Debit Card</h4>
+                                    <p>All Banks Accepted</p>
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="paymentCardEnabled" onchange="togglePaymentMethod('card')">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="account-fields" id="cardFields">
+                            <label>Bank Name *</label>
+                            <input type="text" id="cardBankName" >
+                            
+                            <label>Account Name *</label>
+                            <input type="text" id="cardAccountName" >
+                            
+                            <label>Account Number *</label>
+                            <input type="text" id="cardAccountNumber" >
+                            
+                            <label>Payment Instructions</label>
+                            <textarea id="cardInstructions" >Transfer to the account above using your bank's online banking, mobile app, or over-the-counter deposit. Send proof of payment via SMS or email.</textarea>
+                            
+                            <label>Additional Notes (Optional)</label>
+                            <textarea id="cardNotes" ></textarea>
+                        </div>
+                    </div>
+
+                    <div class="payment-method-card" id="gcashMethodCard">
+                        <div class="payment-method-header">
+                            <div class="payment-method-info">
+                                <div class="payment-icon" style="background: linear-gradient(135deg, #007DFF, #0062E3);">📱</div>
+                                <div>
+                                    <h4>GCash</h4>
+                                    <p>Mobile wallet payment</p>
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="paymentGcashEnabled" onchange="togglePaymentMethod('gcash')">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="account-fields" id="gcashFields">
+                            <label>Account Name *</label>
+                            <input type="text" id="gcashAccountName" >
+                            
+                            <label>GCash Mobile Number *</label>
+                            <input type="text" id="gcashMobileNumber" maxlength="11">
+                            
+                            <label>Additional Notes (Optional)</label>
+                            <textarea id="gcashNotes"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="payment-method-card" id="paymayaMethodCard">
+                        <div class="payment-method-header">
+                            <div class="payment-method-info">
+                                <div class="payment-icon" style="background: linear-gradient(135deg, #00D632, #00B528);">💰</div>
+                                <div>
+                                    <h4>PayMaya</h4>
+                                    <p>Digital payment solution</p>
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="paymentPaymayaEnabled" onchange="togglePaymentMethod('paymaya')">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="account-fields" id="paymayaFields">
+                            <label>Account Name *</label>
+                            <input type="text" id="paymayaAccountName" >
+                            
+                            <label>PayMaya Mobile Number *</label>
+                            <input type="text" id="paymayaMobileNumber"  maxlength="11">
+                            
+                            <label>Additional Notes (Optional)</label>
+                            <textarea id="paymayaNotes"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="payment-method-card" id="cashMethodCard">
+                        <div class="payment-method-header">
+                            <div class="payment-method-info">
+                                <div class="payment-icon" style="background: linear-gradient(135deg, #10b981, #059669);">💵</div>
+                                <div>
+                                    <h4>Cash Payment</h4>
+                                    <p>Pay at the shop</p>
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="paymentCashEnabled" onchange="togglePaymentMethod('cash')">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="account-fields" id="cashFields">
+                            <label>Payment Instructions</label>
+                            <textarea id="cashInstructions">Payment can be made at the shop upon service completion. Please bring exact change if possible.</textarea>
+                            
+                            <label>Additional Notes (Optional)</label>
+                            <textarea id="cashNotes" ></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 25px; text-align: right; border-top: 1px solid #e5e7eb; padding-top: 20px;">
+                    <button onclick="closePaymentSettingsModal()" style="padding: 12px 24px; border: 2px solid #d1d5db; background: white; border-radius: 10px; margin-right: 10px; cursor: pointer; font-weight: 600; color: #374151;">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button onclick="savePaymentSettings()" style="padding: 12px 30px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);">
+                        <i class="fas fa-save"></i> Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="viewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-info-circle"></i> Appointment Details</h3>
+                <span class="close" onclick="closeViewModal()">&times;</span>
+            </div>
+            <div id="viewModalBody" style="padding: 20px;"></div>
+        </div>
+    </div>
+
+    <div id="updateStatusModal" class="styled-modal">
+        <div class="styled-modal-content">
+            <div class="styled-modal-icon status">📋</div>
+            <h2>Update Appointment Status</h2>
+            <p>Change the status of this appointment</p>
+            
+            <div class="styled-modal-body">
+                <label for="newStatus">Select New Status</label>
+                <select id="newStatus" class="form-control">
+                </select>
+
+                <label for="adminNotes">Admin Notes (Optional)</label>
+                <textarea id="adminNotes" rows="3" ></textarea>
+            </div>
+
+            <div class="styled-modal-actions">
+                <button class="styled-btn styled-btn-cancel" onclick="closeUpdateStatusModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="styled-btn styled-btn-confirm" onclick="confirmUpdateStatus()">
+                    <i class="fas fa-check"></i> Update Status
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="cancelModal" class="styled-modal">
+        <div class="styled-modal-content">
+            <div class="styled-modal-icon cancel">⚠️</div>
+            <h2>Cancel Appointment</h2>
+            <p>Are you sure you want to cancel this appointment?</p>
+            
+            <div class="styled-modal-body">
+                <label for="cancelReason">Cancellation Reason *</label>
+                <textarea id="cancelReason" rows="4"  required></textarea>
+            </div>
+
+            <div class="styled-modal-actions">
+                <button class="styled-btn styled-btn-cancel" onclick="closeCancelModal()">
+                    <i class="fas fa-times"></i> Keep Appointment
+                </button>
+                <button class="styled-btn styled-btn-delete" onclick="confirmCancelAppointment()">
+                    <i class="fas fa-ban"></i> Cancel Appointment
+                </button>
+            </div>
+        </div>
+    </div>
+
+<script>
+let appointments = [];
+let filteredAppointments = [];
+let currentAppointmentId = null;
+let paymentSettings = {};
+let currentView = 'appointments';
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadAppointments();
+    loadPaymentSettings();
+});
+
+async function loadAppointments() {
+    try {
+        const token = localStorage.getItem('furcare_token');
+        
+        if (!token) {
+            showMessage('Please login again', 'warning');
+            setTimeout(() => window.location.href = '../loginreg.html', 2000);
+            return;
+        }
+        
+        const response = await fetch('http://localhost:3001/api/appointments/all', {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (response.status === 401) {
+            showMessage('Session expired. Please login again', 'error');
+            localStorage.removeItem('furcare_token');
+            localStorage.removeItem('furcare_user');
+            setTimeout(() => window.location.href = '../loginreg.html', 2000);
+            return;
+        }
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            appointments = result.data || [];
+            filterAppointments();
+            updateStats();
+        } else {
+            showMessage('Failed to load appointments: ' + result.message, 'error');
+        }
+    } catch (error) {
+        showMessage('Error loading appointments: ' + error.message, 'error');
+    }
+}
+
+async function loadPaymentSettings() {
+    try {
+        const token = localStorage.getItem('furcare_token');
+        const response = await fetch('http://localhost:3001/api/payment-settings', {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        const result = await response.json();
+        
+        if (result.success && result.data) {
+            paymentSettings = result.data;
+        } else {
+            if (!paymentSettings || Object.keys(paymentSettings).length === 0) {
+                paymentSettings = {
+                    card: { enabled: false },
+                    gcash: { enabled: false },
+                    paymaya: { enabled: false },
+                    cash: { enabled: true }
+                };
+            }
+        }
+        populatePaymentSettings();
+    } catch (error) {
+        console.error('Error loading payment settings:', error);
+        if (!paymentSettings || Object.keys(paymentSettings).length === 0) {
+            paymentSettings = {
+                card: { enabled: false },
+                gcash: { enabled: false },
+                paymaya: { enabled: false },
+                cash: { enabled: true }
+            };
+        }
+        populatePaymentSettings();
+    }
+}
+
+function populatePaymentSettings() {
+    document.getElementById('paymentCardEnabled').checked = paymentSettings.card?.enabled || false;
+    document.getElementById('cardBankName').value = paymentSettings.card?.bankName || '';
+    document.getElementById('cardAccountName').value = paymentSettings.card?.accountName || '';
+    document.getElementById('cardAccountNumber').value = paymentSettings.card?.accountNumber || '';
+    document.getElementById('cardInstructions').value = paymentSettings.card?.instructions || 'Transfer to the account above using your bank\'s online banking, mobile app, or over-the-counter deposit. Send proof of payment via SMS or email.';
+    document.getElementById('cardNotes').value = paymentSettings.card?.notes || '';
+    
+    document.getElementById('paymentGcashEnabled').checked = paymentSettings.gcash?.enabled || false;
+    document.getElementById('gcashAccountName').value = paymentSettings.gcash?.accountName || '';
+    document.getElementById('gcashMobileNumber').value = paymentSettings.gcash?.mobileNumber || '';
+    document.getElementById('gcashNotes').value = paymentSettings.gcash?.notes || '';
+    
+    document.getElementById('paymentPaymayaEnabled').checked = paymentSettings.paymaya?.enabled || false;
+    document.getElementById('paymayaAccountName').value = paymentSettings.paymaya?.accountName || '';
+    document.getElementById('paymayaMobileNumber').value = paymentSettings.paymaya?.mobileNumber || '';
+    document.getElementById('paymayaNotes').value = paymentSettings.paymaya?.notes || '';
+    
+    const cashEnabled = paymentSettings.cash?.enabled !== undefined ? paymentSettings.cash.enabled : true;
+    document.getElementById('paymentCashEnabled').checked = cashEnabled;
+    document.getElementById('cashInstructions').value = paymentSettings.cash?.instructions || 'Payment can be made at the shop upon service completion. Please bring exact change if possible.';
+    document.getElementById('cashNotes').value = paymentSettings.cash?.notes || '';
+    
+    togglePaymentMethod('card');
+    togglePaymentMethod('gcash');
+    togglePaymentMethod('paymaya');
+    togglePaymentMethod('cash');
+}
+
+function togglePaymentMethod(method) {
+    const card = document.getElementById(`${method}MethodCard`);
+    const fields = document.getElementById(`${method}Fields`);
+    const enabled = document.getElementById(`payment${method.charAt(0).toUpperCase() + method.slice(1)}Enabled`).checked;
+    
+    if (enabled) {
+        card.classList.remove('disabled');
+        fields.classList.add('active');
+    } else {
+        card.classList.add('disabled');
+        fields.classList.remove('active');
+    }
+}
+
+async function savePaymentSettings() {
+    const settings = {
+        card: {
+            enabled: document.getElementById('paymentCardEnabled').checked,
+            bankName: document.getElementById('cardBankName').value.trim(),
+            accountName: document.getElementById('cardAccountName').value.trim(),
+            accountNumber: document.getElementById('cardAccountNumber').value.trim(),
+            instructions: document.getElementById('cardInstructions').value.trim(),
+            notes: document.getElementById('cardNotes').value.trim()
+        },
+        gcash: {
+            enabled: document.getElementById('paymentGcashEnabled').checked,
+            accountName: document.getElementById('gcashAccountName').value.trim(),
+            mobileNumber: document.getElementById('gcashMobileNumber').value.trim(),
+            notes: document.getElementById('gcashNotes').value.trim()
+        },
+        paymaya: {
+            enabled: document.getElementById('paymentPaymayaEnabled').checked,
+            accountName: document.getElementById('paymayaAccountName').value.trim(),
+            mobileNumber: document.getElementById('paymayaMobileNumber').value.trim(),
+            notes: document.getElementById('paymayaNotes').value.trim()
+        },
+        cash: {
+            enabled: document.getElementById('paymentCashEnabled').checked,
+            instructions: document.getElementById('cashInstructions').value.trim(),
+            notes: document.getElementById('cashNotes').value.trim()
+        }
+    };
+    
+    const enabledCount = Object.values(settings).filter(v => v.enabled === true).length;
+    
+    if (enabledCount === 0) {
+        showMessage('⚠️ At least one payment method must be enabled!', 'warning');
+        return;
+    }
+    
+    try {
+        const token = localStorage.getItem('furcare_token');
+        const response = await fetch('http://localhost:3001/api/payment-settings', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(settings)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showMessage(`✅ ${result.message}`, 'success');
+            paymentSettings = result.data;
+            closePaymentSettingsModal();
+        } else {
+            showMessage('Failed: ' + result.message, 'error');
+        }
+    } catch (error) {
+        showMessage('Error saving payment settings', 'error');
+    }
+}
+
+function calculateTotalPrice(apt) {
+    if (apt.totalPrice && apt.totalPrice > 0) {
+        return apt.totalPrice;
+    }
+    
+    let total = 0;
+    
+    if (apt.serviceDetails && apt.serviceDetails.basePrice) {
+        total = apt.serviceDetails.basePrice;
+    } 
+    else if (apt.pet && apt.service) {
+        total = apt.pet.type === 'dog' ? (apt.service.dogPrice || 0) : (apt.service.catPrice || apt.service.dogPrice || 0);
+    }
+    
+    if (apt.serviceDetails && apt.serviceDetails.selectedStyle) {
+        total += apt.serviceDetails.selectedStyle.price || 0;
+    }
+    
+    if (apt.serviceDetails && apt.serviceDetails.selectedAddons && apt.serviceDetails.selectedAddons.length > 0) {
+        apt.serviceDetails.selectedAddons.forEach(addon => {
+            total += addon.price || 0;
+        });
+    }
+    
+    return total;
+}
+
+function switchView(view) {
+    currentView = view;
+    
+    document.querySelectorAll('.view-tab').forEach(tab => {
+        if (tab.dataset.view === view) {
+            tab.classList.add('active');
+            tab.style.color = '#667eea';
+            tab.style.borderBottomColor = '#667eea';
+        } else {
+            tab.classList.remove('active');
+            tab.style.color = '#6b7280';
+            tab.style.borderBottomColor = 'transparent';
+        }
+    });
+    
+    const statusFilter = document.getElementById('statusFilter');
+    if (view === 'appointments') {
+        statusFilter.innerHTML = `
+            <option value="all">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="in-progress">In Progress</option>
+        `;
+    } else if (view === 'boarding') {
+        statusFilter.innerHTML = `
+            <option value="all">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="checked-in">Checked In</option>
+        `;
+    } else if (view === 'boarding-history') {
+        statusFilter.innerHTML = `
+            <option value="all">All Status</option>
+            <option value="checked-out">Checked Out</option>
+            <option value="cancelled">Cancelled</option>
+        `;
+    } else {
+        statusFilter.innerHTML = `
+            <option value="all">All Status</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+        `;
+    }
+    
+    statusFilter.value = 'all';
+    document.getElementById('dateFilter').value = '';
+    document.getElementById('searchFilter').value = '';
+    
+    filterAppointments();
+}
+
+function filterAppointments() {
+    const statusFilter = document.getElementById('statusFilter').value;
+    const dateFilter = document.getElementById('dateFilter').value;
+    const searchFilter = document.getElementById('searchFilter').value.toLowerCase();
+
+    let baseAppointments = appointments;
+    
+    if (currentView === 'appointments') {
+        baseAppointments = appointments.filter(apt => {
+            const isBoarding = apt.isBoarding || apt.service?.serviceName?.toLowerCase().includes('boarding');
+            return !isBoarding && (
+                apt.status === 'pending' || 
+                apt.status === 'confirmed' || 
+                apt.status === 'in-progress' ||
+                (apt.status === 'completed' && apt.paymentStatus !== 'paid')
+            );
+        });
+    } else if (currentView === 'boarding') {
+        baseAppointments = appointments.filter(apt => {
+            const isBoarding = apt.isBoarding || apt.service?.serviceName?.toLowerCase().includes('boarding');
+            return isBoarding && (
+                apt.status === 'pending' ||
+                apt.status === 'confirmed' ||
+                apt.status === 'checked-in'
+            );
+        });
+} else if (currentView === 'boarding-history') {
+    baseAppointments = appointments.filter(apt => {
+        const isBoarding = apt.isBoarding || apt.service?.serviceName?.toLowerCase().includes('boarding');
+        return isBoarding && (
+            apt.status === 'checked-out' ||
+            apt.status === 'cancelled' ||
+            apt.status === 'completed'
+        );
+    });
+    } else {
+        baseAppointments = appointments.filter(apt => {
+            const isBoarding = apt.isBoarding || apt.service?.serviceName?.toLowerCase().includes('boarding');
+            return !isBoarding && (
+                (apt.status === 'completed' && apt.paymentStatus === 'paid') ||
+                apt.status === 'cancelled'
+            );
+        });
+    }
+
+    filteredAppointments = baseAppointments.filter(apt => {
+        const matchStatus = statusFilter === 'all' || apt.status === statusFilter;
+        
+        const matchDate = !dateFilter || (() => {
+            const aptDate = new Date(apt.appointmentDate);
+            const filterDate = new Date(dateFilter);
+            aptDate.setHours(0, 0, 0, 0);
+            filterDate.setHours(0, 0, 0, 0);
+            return aptDate.getTime() === filterDate.getTime();
+        })();
+        
+        const matchSearch = !searchFilter || 
+            apt.pet?.name?.toLowerCase().includes(searchFilter) ||
+            apt.user?.firstName?.toLowerCase().includes(searchFilter) ||
+            apt.user?.lastName?.toLowerCase().includes(searchFilter);
+        
+        return matchStatus && matchDate && matchSearch;
+    });
+
+    renderAppointments();
+}
+
+function renderAppointments() {
+    const container = document.getElementById('appointmentsTableContainer');
+    
+    if (filteredAppointments.length === 0) {
+        let emptyMessage, emptyIcon;
+        
+        if (currentView === 'appointments') {
+            emptyMessage = 'No active appointments found';
+            emptyIcon = 'fa-calendar-times';
+        } else if (currentView === 'boarding') {
+            emptyMessage = 'No active boarding found';
+            emptyIcon = 'fa-home';
+        } else if (currentView === 'boarding-history') {
+            emptyMessage = 'No boarding history yet';
+            emptyIcon = 'fa-archive';
+        } else {
+            emptyMessage = 'No appointment history yet';
+            emptyIcon = 'fa-history';
+        }
+        
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fas ${emptyIcon}"></i>
+                <h3>${emptyMessage}</h3>
+                <p>${currentView === 'boarding' ? 'Pet boarding check-ins will appear here' : currentView === 'boarding-history' ? 'Completed boarding stays will appear here' : currentView === 'appointments' ? 'Waiting for customer bookings...' : 'Completed and cancelled appointments will appear here'}</p>
+            </div>
+        `;
+        return;
+    }
+
+    const sortedAppointments = [...filteredAppointments].sort((a, b) => {
+        const dateA = new Date(a.appointmentDate);
+        const dateB = new Date(b.appointmentDate);
+        return (currentView === 'history' || currentView === 'boarding-history') ? dateB - dateA : dateA - dateB;
+    });
+
+    container.innerHTML = `
+        <table class="appointments-table">
+            <thead>
+                <tr>
+                    <th>Pet & Owner</th>
+                    <th>Service</th>
+                    <th>${currentView === 'boarding' || currentView === 'boarding-history' ? 'Duration' : 'Staff'}</th>
+                    <th>Date & Time</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${sortedAppointments.map(apt => {
+                    const isBoarding = apt.isBoarding || apt.service?.serviceName?.toLowerCase().includes('boarding');
+                    const calculatedTotal = calculateTotalPrice(apt);
+                    const isHistory = currentView === 'history' || currentView === 'boarding-history';
+                    
+                    const showDiscountInfo = apt.subtotal && (apt.birthdayDiscount?.applied || apt.customerDiscount?.applied);
+                    const finalPrice = apt.finalPrice || apt.totalPrice || calculatedTotal;
+                    const hasDiscount = apt.totalDiscountAmount > 0;
+                    
+                    return `
+                    <tr style="${isHistory ? 'opacity: 0.85;' : ''}">
+                        <td>
+                            <div class="pet-info">
+                                <div class="pet-avatar">${getPetIcon(apt.pet?.type || 'dog')}</div>
+                                <div class="pet-details">
+                                    <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">
+                                        <strong>${apt.pet?.name || 'Unknown Pet'}</strong>
+                                        ${getCustomerBadgeSync(apt)}
+                                    </div>
+                                    <small>${apt.user?.firstName || ''} ${apt.user?.lastName || ''}</small>
+                                    <small style="display: block; color: #9ca3af;">${apt.user?.phone || ''}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <strong>${apt.service?.serviceName || 'Unknown Service'}</strong>
+                            ${isBoarding ? `
+                                <br><small style="color: #10b981;">🏠 ${apt.boardingNights || 1} night(s)</small>
+                            ` : ''}
+                            ${apt.serviceDetails?.selectedStyle ? `<br><small style="color: #667eea;">✨ ${apt.serviceDetails.selectedStyle.name} (+₱${apt.serviceDetails.selectedStyle.price})</small>` : ''}
+                            ${apt.serviceDetails?.selectedAddons?.length ? `<br><small style="color: #10b981;">+ ${apt.serviceDetails.selectedAddons.length} add-on(s)</small>` : ''}
+                        </td>
+                        <td>
+                            ${isBoarding ? 
+                                `<small style="color: #10b981; font-weight: 600;">${apt.boardingNights || 1} night(s)</small><br><small style="color: #6b7280;">Boarding Staff</small>` : 
+                                `<strong>${apt.staff?.firstName || ''} ${apt.staff?.lastName || ''}</strong>`
+                            }
+                        </td>
+                        <td>
+                            ${isBoarding ? `
+                                <strong>${formatDate(apt.boardingStartDate || apt.appointmentDate)}</strong><br>
+                                <small style="color: #10b981;">to ${formatDate(apt.boardingEndDate || apt.appointmentDate)}</small>
+                            ` : `
+                                <strong>${formatDate(apt.appointmentDate)}</strong><br>
+                                <small>${formatTime(apt.startTime)} - ${formatTime(apt.endTime)}</small>
+                            `}
+                        </td>
+                        <td>
+                            <span class="status-badge ${apt.status}">${formatStatus(apt.status)}</span>
+                            ${apt.status === 'cancelled' && apt.cancellationReason ? `
+                                <br><small style="color: #6b7280; font-size: 11px;" title="${apt.cancellationReason}">
+                                    <i class="fas fa-info-circle"></i> Reason recorded
+                                </small>
+                            ` : ''}
+                        </td>
+                        <td>
+                            ${hasDiscount && showDiscountInfo ? `
+                                <div style="position: relative;">
+                                    <div style="text-decoration: line-through; color: #9ca3af; font-size: 13px;">₱${apt.subtotal}</div>
+                                    <div style="font-size: 16px; font-weight: 600; color: #10b981;">₱${finalPrice}</div>
+                                    ${apt.birthdayDiscount?.applied ? `
+                                        <small style="display: block; color: #f59e0b; font-size: 11px;">
+                                            🎂 -${apt.birthdayDiscount.percentage}%
+                                        </small>
+                                    ` : ''}
+                                    ${apt.customerDiscount?.applied ? `
+                                        <small style="display: block; color: ${getDiscountColor(apt.customerDiscount.type)}; font-size: 11px;">
+                                            ${getDiscountIcon(apt.customerDiscount.type)} -${apt.customerDiscount.percentage}%
+                                        </small>
+                                    ` : ''}
+                                    <small style="display: block; color: #ef4444; font-size: 11px; font-weight: 600;">
+                                        Saved: ₱${apt.totalDiscountAmount}
+                                    </small>
+                                </div>
+                            ` : `
+                                <div style="font-size: 16px; font-weight: 600; color: #10b981;">₱${finalPrice}</div>
+                            `}
+                            <small style="text-transform: capitalize;">${apt.paymentMethod || 'cash'}</small>
+                            <br><small class="status-badge ${apt.paymentStatus || 'pending'}" style="font-size: 10px; padding: 2px 8px;">${apt.paymentStatus || 'pending'}</small>
+
+                            ${!isHistory && apt.paymentStatus === 'pending' ? `
+                                <br><button class="btn-mark-paid" onclick="markAsPaid('${apt._id}')" style="font-size: 11px; padding: 4px 8px; margin-top: 5px; background: #10b981; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                                    💰 Mark as Paid
+                                </button>
+                            ` : ''}
+                        </td>
+                        <td>
+                            <td>
+                            <div class="action-btns">
+                                <button class="action-btn view" onclick="viewAppointment('${apt._id}')" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                ${!isHistory ? (isBoarding ? `
+                                    ${apt.status === 'checked-in' && apt.paymentStatus === 'pending' ? `
+                                        <button class="action-btn" onclick="markAsPaid('${apt._id}')" title="Mark as Paid" style="background: #10b981;">
+                                            <i class="fas fa-dollar-sign"></i>
+                                        </button>
+                                    ` : `
+                                        <button class="action-btn edit" onclick="openUpdateStatusModal('${apt._id}', '${apt.status}', true)" title="Update Status">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    `}
+                                    <button class="action-btn delete" onclick="openCancelModal('${apt._id}')" title="Cancel">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                ` : `
+                                    ${apt.status === 'completed' && apt.paymentStatus === 'pending' ? `
+                                        <button class="action-btn" onclick="markAsPaid('${apt._id}')" title="Mark as Paid" style="background: #10b981;">
+                                            <i class="fas fa-dollar-sign"></i>
+                                        </button>
+                                    ` : `
+                                        <button class="action-btn edit" onclick="openUpdateStatusModal('${apt._id}', '${apt.status}', false)" title="Update Status">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    `}
+                                    <button class="action-btn delete" onclick="openCancelModal('${apt._id}')" title="Cancel">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                `) : `
+                                    <button class="action-btn" onclick="openArchiveModal('${apt._id}')" title="Archive" style="background: #9ca3af;">
+                                        <i class="fas fa-archive"></i>
+                                    </button>
+                                `}
+                            </div>
+                        </td>
+                    </tr>
+                `}).join('')}
+            </tbody>
+        </table>
+    `;
+}
+
+
+function getCustomerBadgeSync(apt) {
+    if (!apt.user) return '';
+    
+    return ''; 
+}
+
+function getDiscountColor(type) {
+    const colors = {
+        'vip': '#f59e0b',
+        'active': '#10b981',
+        'new': '#667eea'
+    };
+    return colors[type] || '#667eea';
+}
+
+function getDiscountIcon(type) {
+    const icons = {
+        'vip': '👑',
+        'active': '💎',
+        'new': '🎁'
+    };
+    return icons[type] || '💰';
+}
+
+
+async function viewAppointment(id) {
+    try {
+        const token = localStorage.getItem('furcare_token');
+        const response = await fetch(`http://localhost:3001/api/appointments/${id}`, {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            const apt = result.data;
+            const isBoarding = apt.isBoarding === true || apt.service?.serviceName?.toLowerCase().includes('boarding');
+            const calculatedTotal = calculateTotalPrice(apt);
+            
+            const customerBadgeHTML = await getCustomerBadgeForAppointment(apt.user?._id, apt.user);
+            
+            let paymentInstructions = '';
+            if (apt.paymentMethod && apt.paymentMethod !== 'cash') {
+                const methodSettings = paymentSettings[apt.paymentMethod];
+                if (methodSettings && methodSettings.enabled) {
+                    paymentInstructions = `
+                        <div style="background: #eff6ff; padding: 20px; border-radius: 12px; margin-top: 15px; border-left: 4px solid #3b82f6;">
+                            <h5 style="color: #1e40af; margin-bottom: 15px; font-size: 16px;">💳 Payment Instructions for Customer</h5>
+                    `;
+                    
+                    if (apt.paymentMethod === 'card') {
+                        paymentInstructions += `
+                            <p style="margin: 8px 0;"><strong>Bank Name:</strong> ${methodSettings.bankName}</p>
+                            <p style="margin: 8px 0;"><strong>Account Name:</strong> ${methodSettings.accountName}</p>
+                            <p style="margin: 8px 0;"><strong>Account Number:</strong> ${methodSettings.accountNumber}</p>
+                            ${methodSettings.instructions ? `<p style="margin: 15px 0 8px 0; font-style: italic; color: #4b5563;">${methodSettings.instructions}</p>` : ''}
+                        `;
+                    } else if (apt.paymentMethod === 'gcash') {
+                        paymentInstructions += `
+                            <p style="margin: 8px 0;"><strong>GCash Name:</strong> ${methodSettings.accountName}</p>
+                            <p style="margin: 8px 0;"><strong>GCash Number:</strong> ${methodSettings.mobileNumber}</p>
+                            <p style="margin: 15px 0 8px 0; font-style: italic; color: #4b5563;">Send payment via GCash and provide proof of payment to staff.</p>
+                        `;
+                    } else if (apt.paymentMethod === 'paymaya') {
+                        paymentInstructions += `
+                            <p style="margin: 8px 0;"><strong>PayMaya Name:</strong> ${methodSettings.accountName}</p>
+                            <p style="margin: 8px 0;"><strong>PayMaya Number:</strong> ${methodSettings.mobileNumber}</p>
+                            <p style="margin: 15px 0 8px 0; font-style: italic; color: #4b5563;">Send payment via PayMaya and provide proof of payment to staff.</p>
+                        `;
+                    }
+                    
+                    if (methodSettings.notes) {
+                        paymentInstructions += `<p style="margin: 12px 0 0 0; padding-top: 12px; border-top: 1px solid #bfdbfe; color: #4b5563;"><strong>Note:</strong> ${methodSettings.notes}</p>`;
+                    }
+                    
+                    paymentInstructions += `</div>`;
+                }
+            }
+            
+            let detailsHTML = `
+                <div style="display: grid; gap: 20px;">
+                    <div>
+                        <h4 style="color: #667eea; margin-bottom: 10px;">
+                            ${isBoarding ? '🏠 Boarding Details' : '✂️ Service Details'}
+                        </h4>
+                        <p><strong>Service:</strong> ${apt.service?.serviceName || 'N/A'}</p>
+            `;
+            
+            if (isBoarding) {
+                const nights = apt.boardingNights || 1;
+                const startDate = apt.boardingStartDate || apt.appointmentDate;
+                const endDate = apt.boardingEndDate || apt.appointmentDate;
+                
+                const roomAddon = apt.serviceDetails?.selectedAddons?.find(a => 
+                    (a.name.toLowerCase().includes('room') || 
+                     a.name.toLowerCase().includes('suite') ||
+                     a.name.toLowerCase().includes('deluxe') ||
+                     a.name.toLowerCase().includes('vip'))
+                );
+                
+                const roomPrice = roomAddon ? roomAddon.price : 450;
+                const roomName = roomAddon ? roomAddon.name : 'Standard Room';
+                
+                const otherAddons = apt.serviceDetails?.selectedAddons?.filter(a => 
+                    !a.name.toLowerCase().includes('room') &&
+                    !a.name.toLowerCase().includes('suite') &&
+                    !a.name.toLowerCase().includes('deluxe') &&
+                    !a.name.toLowerCase().includes('vip')
+                ) || [];
+                
+                const otherAddonsTotal = otherAddons.reduce((sum, a) => sum + (a.price || 0), 0);
+                const pricePerNight = roomPrice + otherAddonsTotal;
+                
+                detailsHTML += `
+                    <p><strong>Check-in Date:</strong> ${formatDate(startDate)}</p>
+                    <p><strong>Check-out Date:</strong> ${formatDate(endDate)}</p>
+                    <p><strong>Duration:</strong> ${nights} night${nights > 1 ? 's' : ''}</p>
+                    <hr style="margin: 15px 0; border: none; border-top: 1px solid #e5e7eb;">
+                    <p><strong>Room Type:</strong> ${roomName} (₱${roomPrice}/night)</p>
+                `;
+                
+                if (otherAddons.length > 0) {
+                    detailsHTML += `
+                        <p><strong>Additional Services:</strong></p>
+                        <ul style="margin-left: 20px;">
+                            ${otherAddons.map(a => `<li>${a.name} (+₱${a.price}/night)</li>`).join('')}
+                        </ul>
+                    `;
+                }
+                
+                detailsHTML += `
+                    <hr style="margin: 15px 0; border: none; border-top: 1px solid #e5e7eb;">
+                    <div style="background: #f0fdf4; padding: 15px; border-radius: 10px; border-left: 4px solid #10b981;">
+                        <p style="margin: 0;"><strong>Breakdown:</strong></p>
+                        <p style="margin: 5px 0 0 20px;">Room: ₱${roomPrice}/night</p>
+                        ${otherAddonsTotal > 0 ? `<p style="margin: 5px 0 0 20px;">Add-ons: +₱${otherAddonsTotal}/night</p>` : ''}
+                        <p style="margin: 5px 0 0 20px;">Rate per night: ₱${pricePerNight}</p>
+                        <p style="margin: 10px 0 0 20px; font-size: 16px;"><strong>₱${pricePerNight} × ${nights} ${nights === 1 ? 'night' : 'nights'} = ₱${calculatedTotal}</strong></p>
+                    </div>
+                `;
+            } else {
+                const basePrice = apt.pet?.type === 'dog' ? 
+                    (apt.service?.dogPrice || 0) : 
+                    (apt.service?.catPrice || apt.service?.dogPrice || 0);
+                
+                detailsHTML += `
+                    <p><strong>Base Price:</strong> ₱${basePrice}</p>
+                    ${apt.serviceDetails?.selectedStyle ? `<p><strong>Style:</strong> ${apt.serviceDetails.selectedStyle.name} (+₱${apt.serviceDetails.selectedStyle.price})</p>` : ''}
+                    ${apt.serviceDetails?.selectedAddons?.length ? `
+                        <p><strong>Add-ons:</strong></p>
+                        <ul style="margin-left: 20px;">
+                            ${apt.serviceDetails.selectedAddons.map(a => `<li>${a.name} (+₱${a.price})</li>`).join('')}
+                        </ul>
+                    ` : ''}
+                    <p><strong>Duration:</strong> ${apt.serviceDetails?.duration || apt.service?.duration || 0} minutes</p>
+                `;
+            }
+            
+            detailsHTML += `
+                    </div>
+                    
+                    <div>
+                        <h4 style="color: #667eea; margin-bottom: 10px;">💰 Payment Details</h4>
+                        
+                        ${apt.subtotal ? `
+                            <div style="background: #f9fafb; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                                <p style="margin: 5px 0;"><strong>Subtotal:</strong> <span style="font-size: 18px; color: #6b7280;">₱${apt.subtotal}</span></p>
+                                
+                                ${apt.birthdayDiscount?.applied ? `
+                                    <div style="background: #fef3c7; padding: 10px; border-radius: 8px; margin: 10px 0; border-left: 4px solid #f59e0b;">
+                                        <p style="margin: 0; color: #92400e;">
+                                            <strong>🎂 ${apt.birthdayDiscount.message || 'Birthday Discount'}</strong><br>
+                                            <span style="font-size: 14px;">-${apt.birthdayDiscount.percentage}% (₱${apt.birthdayDiscount.amount})</span>
+                                        </p>
+                                    </div>
+                                ` : ''}
+                                
+                                ${apt.customerDiscount?.applied ? `
+                                    <div style="background: ${getDiscountBadgeColor(apt.customerDiscount.type).bg}; padding: 10px; border-radius: 8px; margin: 10px 0; border-left: 4px solid ${getDiscountBadgeColor(apt.customerDiscount.type).border};">
+                                        <p style="margin: 0; color: ${getDiscountBadgeColor(apt.customerDiscount.type).text};">
+                                            <strong>${getDiscountIcon(apt.customerDiscount.type)} ${apt.customerDiscount.message || 'Customer Discount'}</strong><br>
+                                            <span style="font-size: 14px;">-${apt.customerDiscount.percentage}% (₱${apt.customerDiscount.amount})</span>
+                                        </p>
+                                    </div>
+                                ` : ''}
+                                
+                                ${apt.totalDiscountAmount > 0 ? `
+                                    <p style="margin: 10px 0; padding-top: 10px; border-top: 2px dashed #e5e7eb;">
+                                        <strong>Total Discount:</strong> <span style="color: #ef4444; font-size: 16px;">-₱${apt.totalDiscountAmount}</span>
+                                    </p>
+                                ` : ''}
+                                
+                                <p style="margin: 10px 0 0 0; padding-top: 10px; border-top: 2px solid #10b981;">
+                                    <strong>Final Price:</strong> <span style="font-size: 22px; color: #10b981; font-weight: 700;">₱${apt.finalPrice || apt.totalPrice}</span>
+                                </p>
+                            </div>
+                        ` : `
+                            <p><strong>Total Price:</strong> <span style="font-size: 20px; color: #10b981; font-weight: 600;">₱${calculatedTotal}</span></p>
+                        `}
+                        
+                        <p><strong>Payment Method:</strong> <span style="text-transform: uppercase; font-weight: 600;">${apt.paymentMethod || 'cash'}</span></p>
+                        <p><strong>Payment Status:</strong> <span class="status-badge ${apt.paymentStatus || 'pending'}">${apt.paymentStatus || 'pending'}</span></p>
+                        
+                        ${paymentInstructions}
+                        
+                        ${apt.paymentStatus === 'pending' && apt.status !== 'cancelled' && apt.status !== 'completed' ? `
+                            <div style="margin-top: 20px;">
+                                <button onclick="markAsPaidFromView('${apt._id}')" style="width: 100%; padding: 14px; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 15px;">
+                                    <i class="fas fa-check-circle"></i> Confirm Payment Received
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                    
+                    <div>
+                        <h4 style="color: #667eea; margin-bottom: 10px;">👤 Customer Information</h4>
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                            <strong>Customer:</strong> ${apt.user?.firstName} ${apt.user?.lastName}
+                            ${customerBadgeHTML}
+                        </div>
+                        <p><strong>Pet:</strong> ${apt.pet?.name} (${apt.pet?.type}, ${apt.pet?.breed})</p>
+                        <p><strong>Phone:</strong> ${apt.user?.phone || 'N/A'}</p>
+                        <p><strong>Email:</strong> ${apt.user?.email || 'N/A'}</p>
+                    </div>
+                    
+                    <div>
+                        <h4 style="color: #667eea; margin-bottom: 10px;">🔔 Notification Settings</h4>
+                        <p><strong>Email Notifications:</strong> ${apt.notificationPreferences?.email ? '✅ Enabled' : '❌ Disabled'}</p>
+                        <p><strong>SMS Notifications:</strong> ${apt.notificationPreferences?.sms ? '✅ Enabled' : '❌ Disabled'}</p>
+                    </div>
+                    
+                    <div>
+                        <h4 style="color: #667eea; margin-bottom: 10px;">📜 Terms & Conditions Agreement</h4>
+                        ${apt.termsAgreement && apt.termsAgreement.accepted ? `
+                            <div style="background: #f0fdf4; padding: 15px; border-radius: 10px; border-left: 4px solid #10b981;">
+                                <p style="margin: 0 0 10px 0;"><strong style="color: #10b981;">✅ Accepted</strong></p>
+                                <p style="margin: 5px 0; font-size: 14px;"><strong>Date & Time:</strong> ${new Date(apt.termsAgreement.acceptedAt).toLocaleString('en-US', {
+                                    year: 'numeric',
+                                    month: 'long',
+                                    day: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                    second: '2-digit',
+                                    hour12: true
+                                })}</p>
+                            </div>
+                        ` : `
+                            <div style="background: #fef2f2; padding: 15px; border-radius: 10px; border-left: 4px solid #ef4444;">
+                                <p style="margin: 0; color: #ef4444;"><strong>⚠️ Not Recorded</strong></p>
+                                <small style="color: #6b7280; font-style: italic;">Terms agreement not captured for this appointment</small>
+                            </div>
+                        `}
+                    </div>
+                    
+                    ${apt.notes ? `
+                        <div>
+                            <h4 style="color: #667eea; margin-bottom: 10px;">📝 Customer Notes</h4>
+                            <p>${apt.notes}</p>
+                        </div>
+                    ` : ''}
+                    
+                    ${apt.adminNotes ? `
+                        <div>
+                            <h4 style="color: #667eea; margin-bottom: 10px;">🔒 Admin Notes</h4>
+                            <p>${apt.adminNotes}</p>
+                        </div>
+                    ` : ''}
+                    
+                    ${apt.status === 'cancelled' && apt.cancellationReason ? `
+                        <div>
+                            <h4 style="color: #ef4444; margin-bottom: 10px;">❌ Cancellation Details</h4>
+                            <p><strong>Reason:</strong> ${apt.cancellationReason}</p>
+                            <p><strong>Cancelled By:</strong> ${apt.cancelledBy || 'N/A'}</p>
+                            ${apt.cancelledAt ? `<p><strong>Cancelled At:</strong> ${new Date(apt.cancelledAt).toLocaleString()}</p>` : ''}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            document.getElementById('viewModalBody').innerHTML = detailsHTML;
+            document.getElementById('viewModal').style.display = 'block';
+        }
+    } catch (error) {
+        showMessage('Error loading appointment details', 'error');
+    }
+}
+
+async function markAsPaidFromView(appointmentId) {
+    if (!confirm('Confirm that customer has paid for this service?')) {
+        return;
+    }
+    
+    try {
+        const token = localStorage.getItem('furcare_token');
+        const response = await fetch(`http://localhost:3001/api/appointments/${appointmentId}/mark-paid`, {
+            method: 'PATCH',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showMessage('✅ Payment confirmed!', 'success');
+            closeViewModal();
+            loadAppointments();
+        } else {
+            showMessage('Failed: ' + result.message, 'error');
+        }
+    } catch (error) {
+        showMessage('Error updating payment status', 'error');
+    }
+}
+
+function closeViewModal() {
+    document.getElementById('viewModal').style.display = 'none';
+}
+
+
+function openUpdateStatusModal(appointmentId, currentStatus, isBoarding) {
+    currentAppointmentId = appointmentId;
+    const appointment = appointments.find(apt => apt._id === appointmentId);
+    
+    const statusSelect = document.getElementById('newStatus');
+    statusSelect.innerHTML = ''; 
+    
+    if (isBoarding) {
+        const boardingStatuses = [
+            { value: 'pending', label: 'Pending' },
+            { value: 'confirmed', label: 'Confirmed' },
+            { value: 'checked-in', label: 'Checked In' },
+            { value: 'checked-out', label: 'Checked Out' },
+            { value: 'cancelled', label: 'Cancelled' }
+        ];
+        
+        boardingStatuses.forEach(status => {
+            const option = document.createElement('option');
+            option.value = status.value;
+            option.textContent = status.label;
+            statusSelect.appendChild(option);
+        });
+    } else {
+        const groomingStatuses = [
+            { value: 'pending', label: 'Pending' },
+            { value: 'confirmed', label: 'Confirmed' },
+            { value: 'in-progress', label: 'In Progress' },
+            { value: 'completed', label: 'Completed' },
+            { value: 'cancelled', label: 'Cancelled' }
+        ];
+        
+        groomingStatuses.forEach(status => {
+            const option = document.createElement('option');
+            option.value = status.value;
+            option.textContent = status.label;
+            statusSelect.appendChild(option);
+        });
+    }
+    
+    statusSelect.value = currentStatus;
+    document.getElementById('adminNotes').value = '';
+    
+    const modalBody = document.querySelector('#updateStatusModal .styled-modal-body');
+    const existingWarning = modalBody.querySelector('.payment-info-box');
+    if (existingWarning) {
+        existingWarning.remove();
+    }
+    
+    if (!isBoarding && appointment && appointment.paymentStatus !== 'paid') {
+        const infoDiv = document.createElement('div');
+
+        modalBody.insertBefore(infoDiv, modalBody.firstChild);
+    }
+    
+    document.getElementById('updateStatusModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+
+
+
+
+function closeUpdateStatusModal() {
+    document.getElementById('updateStatusModal').classList.remove('active');
+    document.body.style.overflow = 'auto';
+    currentAppointmentId = null;
+}
+
+
+async function confirmUpdateStatus() {
+    const newStatus = document.getElementById('newStatus').value;
+    const adminNotes = document.getElementById('adminNotes').value.trim();
+    
+    if (!newStatus) {
+        showMessage('Please select a status', 'warning');
+        return;
+    }
+    
+    const appointment = appointments.find(apt => apt._id === currentAppointmentId);
+    const isBoarding = appointment.isBoarding || appointment.service?.serviceName?.toLowerCase().includes('boarding');
+    
+
+    
+    if (newStatus === 'completed' && !isBoarding && appointment.paymentStatus !== 'paid') {
+        showPaymentWarningModal(() => {
+            proceedWithStatusUpdate(newStatus, adminNotes, isBoarding);
+        });
+        return;
+    }
+    
+    proceedWithStatusUpdate(newStatus, adminNotes, isBoarding);
+}
+
+async function proceedWithStatusUpdate(newStatus, adminNotes, isBoarding) {
+    try {
+        const confirmBtn = document.querySelector('#updateStatusModal .styled-btn-confirm');
+        const originalHTML = confirmBtn.innerHTML;
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+        
+        const token = localStorage.getItem('furcare_token');
+        const response = await fetch(`http://localhost:3001/api/appointments/${currentAppointmentId}/status`, {
+            method: 'PATCH',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status: newStatus, adminNotes })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            if (newStatus === 'checked-out' && isBoarding) {
+                showMessage('✅ Boarding checked out successfully! Status set to COMPLETED.', 'success');
+                setTimeout(() => {
+                    showMessage('💰 Remember to mark as paid when customer settles the bill!', 'warning');
+                }, 1500);
+            } else if (newStatus === 'completed' && !isBoarding) {
+                showMessage(`✅ Status updated to ${formatStatus(result.data.status)}!`, 'success');
+                
+                const appointment = appointments.find(apt => apt._id === currentAppointmentId);
+                if (appointment && appointment.paymentStatus !== 'paid') {
+                    setTimeout(() => {
+                        showMessage('💰 Service marked as completed. Don\'t forget to confirm payment!', 'warning');
+                    }, 1500);
+                }
+            } else {
+                showMessage(`✅ Status updated to ${formatStatus(result.data.status)}!`, 'success');
+            }
+            
+            closeUpdateStatusModal();
+            loadAppointments();
+        } else {
+            confirmBtn.disabled = false;
+            confirmBtn.innerHTML = originalHTML;
+            showMessage('Failed to update status: ' + result.message, 'error');
+        }
+    } catch (error) {
+        console.error('Status update error:', error);
+        showMessage('Error updating status: ' + error.message, 'error');
+    }
+}
+
+
+
+
+function showPaymentWarningModal(onConfirm) {
+    const modal = document.createElement('div');
+    modal.className = 'styled-modal payment-warning-styled-modal';
+    modal.innerHTML = `
+        <div class="styled-modal-content">
+            <div class="styled-modal-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">⚠️</div>
+            <h2>Payment Not Yet Confirmed</h2>
+            <p>Service will be marked as completed but stay in Active tab</p>
+            
+            <div class="styled-modal-body" style="text-align: left;">
+                <div style="background: #fef3c7; padding: 15px; border-radius: 10px; border-left: 4px solid #f59e0b; margin-bottom: 20px;">
+                    <p style="margin: 0; color: #92400e; font-size: 14px; line-height: 1.6;">
+                        <strong>⚠️ Payment is still PENDING</strong><br><br>
+                        The service will be marked as <strong>COMPLETED</strong>, but will remain in the <strong>Active tab</strong> until payment is confirmed.<br><br>
+                        <strong style="color: #667eea;">Next Steps:</strong><br>
+                        1. Customer pays and shows proof<br>
+                        2. You click "Mark as Paid"<br>
+                        3. Appointment moves to History tab
+                    </p>
+                </div>
+            </div>
+
+            <div class="styled-modal-actions">
+                <button class="styled-btn styled-btn-cancel" onclick="closePaymentWarningModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="styled-btn styled-btn-confirm" onclick="confirmPaymentWarning()">
+                    <i class="fas fa-check"></i> Mark as Completed
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+    
+    setTimeout(() => {
+        modal.classList.add('active');
+    }, 10);
+    
+    window.paymentWarningCallback = onConfirm;
+}
+
+function closePaymentWarningModal() {
+    const modal = document.querySelector('.payment-warning-styled-modal');
+    if (modal) {
+        modal.classList.remove('active');
+        setTimeout(() => modal.remove(), 300);
+    }
+    window.paymentWarningCallback = null;
+}
+
+function confirmPaymentWarning() {
+    if (window.paymentWarningCallback) {
+        window.paymentWarningCallback();
+    }
+    closePaymentWarningModal();
+}
+
+function openCancelModal(appointmentId) {
+    currentAppointmentId = appointmentId;
+    document.getElementById('cancelReason').value = '';
+    document.getElementById('cancelModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeCancelModal() {
+    document.getElementById('cancelModal').classList.remove('active');
+    document.body.style.overflow = 'auto';
+    currentAppointmentId = null;
+}
+
+async function confirmCancelAppointment() {
+    const reason = document.getElementById('cancelReason').value.trim();
+    
+    if (!reason) {
+        showMessage('⚠️ Please provide a cancellation reason', 'warning');
+        return;
+    }
+    
+    try {
+        const deleteBtn = document.querySelector('#cancelModal .styled-btn-delete');
+        const originalHTML = deleteBtn.innerHTML;
+        deleteBtn.disabled = true;
+        deleteBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Cancelling...';
+        
+        const token = localStorage.getItem('furcare_token');
+        const response = await fetch(`http://localhost:3001/api/appointments/${currentAppointmentId}/cancel`, {
+            method: 'PATCH',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ reason, cancelledBy: 'admin' })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showMessage('✅ Appointment cancelled successfully!', 'success');
+            closeCancelModal();
+            loadAppointments();
+        } else {
+            deleteBtn.disabled = false;
+            deleteBtn.innerHTML = originalHTML;
+            showMessage('Failed to cancel: ' + result.message, 'error');
+        }
+    } catch (error) {
+        showMessage('Error cancelling appointment', 'error');
+    }
+}
+
+async function markAsPaid(appointmentId) {
+    const modal = document.createElement('div');
+    modal.className = 'styled-modal payment-confirm-modal';
+    modal.innerHTML = `
+        <div class="styled-modal-content">
+            <div class="styled-modal-icon" style="background: linear-gradient(135deg, #10b981, #059669);">💰</div>
+            <h2>Confirm Payment Received</h2>
+            <p>Mark this appointment as paid?</p>
+            
+
+            <div class="styled-modal-actions">
+                <button class="styled-btn styled-btn-cancel" onclick="closePaymentConfirmModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="styled-btn styled-btn-confirm" onclick="confirmPaymentReceived('${appointmentId}')" style="background: linear-gradient(135deg, #10b981, #059669);">
+                    <i class="fas fa-check-circle"></i> Confirm Payment
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+    setTimeout(() => modal.classList.add('active'), 10);
+    document.body.style.overflow = 'hidden';
+}
+
+function closePaymentConfirmModal() {
+    const modal = document.querySelector('.payment-confirm-modal');
+    if (modal) {
+        modal.classList.remove('active');
+        setTimeout(() => {
+            modal.remove();
+            document.body.style.overflow = 'auto';
+        }, 300);
+    }
+}
+
+function openArchiveModal(appointmentId) {
+    currentAppointmentId = appointmentId;
+    const modal = document.createElement('div');
+    modal.className = 'styled-modal archive-modal';
+    modal.innerHTML = `
+        <div class="styled-modal-content">
+            <div class="styled-modal-icon" style="background: linear-gradient(135deg, #9ca3af, #6b7280);">📦</div>
+            <h2>Archive Appointment</h2>
+            <p>Are you sure you want to archive this appointment?</p>
+            
+            <div class="styled-modal-body" style="text-align: left;">
+                <div style="background: #f3f4f6; padding: 15px; border-radius: 10px; border-left: 4px solid #9ca3af;">
+                    <p style="margin: 0; color: #374151; font-size: 14px; line-height: 1.6;">
+                        <strong>⚠️ This action will:</strong><br><br>
+                        • Permanently remove this appointment from your view<br>
+                        • Keep the record in the database for reference<br>
+                        • Cannot be undone easily<br><br>
+                        <em>Only archive appointments you no longer need to see regularly.</em>
+                    </p>
+                </div>
+            </div>
+
+            <div class="styled-modal-actions">
+                <button class="styled-btn styled-btn-cancel" onclick="closeArchiveModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="styled-btn styled-btn-delete" onclick="confirmArchive()">
+                    <i class="fas fa-archive"></i> Archive Now
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+    
+    setTimeout(() => {
+        modal.classList.add('active');
+    }, 10);
+    document.body.style.overflow = 'hidden';
+}
+
+function closeArchiveModal() {
+    const modal = document.querySelector('.archive-modal');
+    if (modal) {
+        modal.classList.remove('active');
+        setTimeout(() => {
+            modal.remove();
+            document.body.style.overflow = 'auto';
+        }, 300);
+    }
+    currentAppointmentId = null;
+}
+
+
+async function confirmPaymentReceived(appointmentId) {
+    try {
+        const confirmBtn = document.querySelector('.payment-confirm-modal .styled-btn-confirm');
+        const originalHTML = confirmBtn.innerHTML;
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        
+        const token = localStorage.getItem('furcare_token');
+        
+        if (!token) {
+            showMessage('❌ No authentication token found. Please login again.', 'error');
+            closePaymentConfirmModal();
+            setTimeout(() => window.location.href = '../loginreg.html', 2000);
+            return;
+        }
+        
+        const response = await fetch(`http://localhost:3001/api/appointments/${appointmentId}/mark-paid`, {
+            method: 'PATCH',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showMessage('✅ Payment confirmed! Moved to History.', 'success');
+            closePaymentConfirmModal();
+            loadAppointments();
+        } else {
+            confirmBtn.disabled = false;
+            confirmBtn.innerHTML = originalHTML;
+            
+            const errorMsg = result.message || 'Unknown error occurred';
+            showMessage('❌ Failed: ' + errorMsg, 'error');
+            console.error('Payment confirmation error:', result);
+        }
+    } catch (error) {
+        console.error('Payment confirmation exception:', error);
+        showMessage('❌ Error updating payment status: ' + error.message, 'error');
+        closePaymentConfirmModal();
+    }
+}
+
+
+async function confirmArchive() {
+    if (!currentAppointmentId) return;
+    
+    try {
+        const confirmBtn = document.querySelector('.archive-modal .styled-btn-delete');
+        const originalHTML = confirmBtn.innerHTML;
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Archiving...';
+        
+        const token = localStorage.getItem('furcare_token');
+        const response = await fetch(`http://localhost:3001/api/appointments/${currentAppointmentId}`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showMessage('✅ Appointment archived successfully!', 'success');
+            closeArchiveModal();
+            loadAppointments();
+        } else {
+            confirmBtn.disabled = false;
+            confirmBtn.innerHTML = originalHTML;
+            showMessage('Failed to archive: ' + result.message, 'error');
+        }
+    } catch (error) {
+        showMessage('Error archiving appointment', 'error');
+        closeArchiveModal();
+    }
+}
+
+async function archiveAppointment(appointmentId) {
+    openArchiveModal(appointmentId);
+}
+
+function getPetIcon(type) {
+    const icons = { 'dog': '🐕', 'cat': '🐈', 'other': '🐾' };
+    return icons[type] || '🐾';
+}
+
+function formatDate(dateStr) {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function formatTime(timeStr) {
+    if (!timeStr) return 'N/A';
+    const [hours, minutes] = timeStr.split(':');
+    const hour = parseInt(hours);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const displayHour = hour % 12 || 12;
+    return `${displayHour}:${minutes} ${ampm}`;
+}
+
+function formatStatus(status) {
+    return status.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+}
+
+function updateStats() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const activeAppointments = appointments.filter(a => 
+        a.status === 'pending' || 
+        a.status === 'confirmed' || 
+        a.status === 'in-progress'
+    );
+    
+    document.getElementById('totalAppointments').textContent = activeAppointments.length;
+    document.getElementById('todayAppointments').textContent = activeAppointments.filter(a => {
+        const aptDate = new Date(a.appointmentDate);
+        aptDate.setHours(0, 0, 0, 0);
+        return aptDate.getTime() === today.getTime();
+    }).length;
+    document.getElementById('pendingAppointments').textContent = appointments.filter(a => a.status === 'pending').length;
+    document.getElementById('completedAppointments').textContent = appointments.filter(a => a.status === 'completed').length;
+}
+
+function openPaymentSettingsModal() {
+    const modal = document.getElementById('paymentSettingsModal');
+    if (modal) {
+        modal.style.display = 'block';
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closePaymentSettingsModal() {
+    document.getElementById('paymentSettingsModal').style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
+function toggleSidebar() {
+    const iframe = document.getElementById('sidebarFrame');
+    const overlay = document.getElementById('sidebarOverlay');
+    iframe.classList.toggle('active');
+    overlay.classList.toggle('active');
+} 
+
+function closeSidebar() {
+    const iframe = document.getElementById('sidebarFrame');
+    const overlay = document.getElementById('sidebarOverlay');
+    iframe.classList.remove('active');
+    overlay.classList.remove('active');
+}
+
+function showMessage(message, type = 'success') {
+    const messageDiv = document.createElement('div');
+    messageDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        padding: 15px 25px;
+        border-radius: 12px;
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        transform: translateX(400px);
+        transition: all 0.3s ease;
+    `;
+    
+    messageDiv.style.background = type === 'success' 
+        ? 'linear-gradient(135deg, #10b981, #059669)' 
+        : type === 'warning'
+        ? 'linear-gradient(135deg, #f59e0b, #d97706)'
+        : 'linear-gradient(135deg, #ef4444, #dc2626)';
+    
+    const icons = {
+        success: 'check',
+        warning: 'exclamation-triangle',
+        error: 'exclamation-circle'
+    };
+    
+    messageDiv.innerHTML = `<i class="fas fa-${icons[type] || 'info'}-circle"></i> ${message}`;
+    document.body.appendChild(messageDiv);
+    
+    setTimeout(() => messageDiv.style.transform = 'translateX(0)', 100);
+    setTimeout(() => {
+        messageDiv.style.transform = 'translateX(400px)';
+        setTimeout(() => messageDiv.remove(), 300);
+    }, 3000);
+}
+
+window.onclick = function(event) {
+    const paymentModal = document.getElementById('paymentSettingsModal');
+    const viewModal = document.getElementById('viewModal');
+    
+    if (event.target === paymentModal) {
+        closePaymentSettingsModal();
+    }
+    if (event.target === viewModal) {
+        closeViewModal();
+    }
+    
+    if (event.target.classList.contains('styled-modal')) {
+        event.target.classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+}
+
+
+
+function showPaymentDetails(appointmentId) {
+    const apt = allAppointments.find(a => a._id === appointmentId);
+    if (!apt) return;
+    
+    const totalPrice = calculateTotalPrice(apt);
+    const paymentMethod = apt.paymentMethod || 'cash';
+    
+    const modal = document.createElement('div');
+    modal.className = 'modal active';
+    modal.style.display = 'flex';
+    modal.id = 'paymentDetailsModal';
+    
+    let paymentInstructionsHTML = '';
+    
+    fetch(`${API_URL}/payment-settings`)
+        .then(res => res.json())
+        .then(result => {
+            if (result.success) {
+                const settings = result.data;
+                const methodSettings = settings[paymentMethod];
+                
+                if (methodSettings && methodSettings.enabled) {
+                    if (paymentMethod === 'card') {
+                        paymentInstructionsHTML = `
+                            <div style="background: #eff6ff; padding: 20px; border-radius: 12px; margin-top: 20px; border-left: 4px solid #3b82f6;">
+                                <h4 style="color: #1e40af; margin-bottom: 15px; font-size: 18px;">💳 Bank Transfer Details</h4>
+                                <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                                    <p style="margin: 10px 0;"><strong>Bank Name:</strong> ${methodSettings.bankName}</p>
+                                    <p style="margin: 10px 0;"><strong>Account Name:</strong> ${methodSettings.accountName}</p>
+                                    <p style="margin: 10px 0;"><strong>Account Number:</strong> <span style="font-size: 20px; color: #667eea; font-weight: 600;">${methodSettings.accountNumber}</span></p>
+                                </div>
+                                ${methodSettings.instructions ? `
+                                    <div style="background: #f0f9ff; padding: 12px; border-radius: 6px; margin-top: 12px;">
+                                        <p style="margin: 0; color: #1e40af; font-size: 14px;"><strong>📝 Instructions:</strong></p>
+                                        <p style="margin: 8px 0 0 0; color: #4b5563; font-size: 14px;">${methodSettings.instructions}</p>
+                                    </div>
+                                ` : ''}
+                                ${methodSettings.notes ? `
+                                    <div style="margin-top: 12px; padding: 10px; background: #fef3c7; border-radius: 6px;">
+                                        <p style="margin: 0; color: #92400e; font-size: 13px;"><strong>💡 Note:</strong> ${methodSettings.notes}</p>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    } else if (paymentMethod === 'gcash') {
+                        paymentInstructionsHTML = `
+                            <div style="background: #eff6ff; padding: 20px; border-radius: 12px; margin-top: 20px; border-left: 4px solid #007DFF;">
+                                <h4 style="color: #0062E3; margin-bottom: 15px; font-size: 18px;">📱 GCash Payment Details</h4>
+                                <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                                    <p style="margin: 10px 0;"><strong>Account Name:</strong> ${methodSettings.accountName}</p>
+                                    <p style="margin: 10px 0;"><strong>GCash Number:</strong> <span style="font-size: 20px; color: #007DFF; font-weight: 600;">${methodSettings.mobileNumber}</span></p>
+                                </div>
+                                <div style="background: #f0f9ff; padding: 12px; border-radius: 6px;">
+                                    <p style="margin: 0; color: #0062E3; font-size: 14px;"><strong>📝 How to Pay:</strong></p>
+                                    <ol style="margin: 8px 0 0 20px; color: #4b5563; font-size: 14px;">
+                                        <li>Open your GCash app</li>
+                                        <li>Send money to <strong>${methodSettings.mobileNumber}</strong></li>
+                                        <li>Enter amount: <strong style="color: #10b981;">₱${totalPrice}</strong></li>
+                                        <li>Take a screenshot of the confirmation</li>
+                                        <li>Show proof to the staff or send via SMS/email</li>
+                                    </ol>
+                                </div>
+                                ${methodSettings.notes ? `
+                                    <div style="margin-top: 12px; padding: 10px; background: #fef3c7; border-radius: 6px;">
+                                        <p style="margin: 0; color: #92400e; font-size: 13px;"><strong>💡 Note:</strong> ${methodSettings.notes}</p>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    } else if (paymentMethod === 'paymaya') {
+                        paymentInstructionsHTML = `
+                            <div style="background: #f0fdf4; padding: 20px; border-radius: 12px; margin-top: 20px; border-left: 4px solid #10b981;">
+                                <h4 style="color: #059669; margin-bottom: 15px; font-size: 18px;">💰 PayMaya Payment Details</h4>
+                                <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                                    <p style="margin: 10px 0;"><strong>Account Name:</strong> ${methodSettings.accountName}</p>
+                                    <p style="margin: 10px 0;"><strong>PayMaya Number:</strong> <span style="font-size: 20px; color: #10b981; font-weight: 600;">${methodSettings.mobileNumber}</span></p>
+                                </div>
+                                <div style="background: #ecfdf5; padding: 12px; border-radius: 6px;">
+                                    <p style="margin: 0; color: #059669; font-size: 14px;"><strong>📝 How to Pay:</strong></p>
+                                    <ol style="margin: 8px 0 0 20px; color: #4b5563; font-size: 14px;">
+                                        <li>Open your PayMaya app</li>
+                                        <li>Send money to <strong>${methodSettings.mobileNumber}</strong></li>
+                                        <li>Enter amount: <strong style="color: #10b981;">₱${totalPrice}</strong></li>
+                                        <li>Take a screenshot of the confirmation</li>
+                                        <li>Show proof to the staff or send via SMS/email</li>
+                                    </ol>
+                                </div>
+                                ${methodSettings.notes ? `
+                                    <div style="margin-top: 12px; padding: 10px; background: #fef3c7; border-radius: 6px;">
+                                        <p style="margin: 0; color: #92400e; font-size: 13px;"><strong>💡 Note:</strong> ${methodSettings.notes}</p>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    } else if (paymentMethod === 'cash') {
+                        paymentInstructionsHTML = `
+                            <div style="background: #f0fdf4; padding: 20px; border-radius: 12px; margin-top: 20px; border-left: 4px solid #10b981;">
+                                <h4 style="color: #059669; margin-bottom: 15px; font-size: 18px;">💵 Cash Payment</h4>
+                                <div style="background: #ecfdf5; padding: 12px; border-radius: 6px;">
+                                    <p style="margin: 0; color: #059669; font-size: 14px;"><strong>📝 Instructions:</strong></p>
+                                    <p style="margin: 8px 0 0 0; color: #4b5563; font-size: 14px;">${methodSettings.instructions || 'Payment can be made at the shop upon service completion. Please bring exact change if possible.'}</p>
+                                </div>
+                                ${methodSettings.notes ? `
+                                    <div style="margin-top: 12px; padding: 10px; background: #fef3c7; border-radius: 6px;">
+                                        <p style="margin: 0; color: #92400e; font-size: 13px;"><strong>💡 Note:</strong> ${methodSettings.notes}</p>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }
+                } else {
+                    paymentInstructionsHTML = `
+                        <div style="background: #fef2f2; padding: 15px; border-radius: 10px; margin-top: 20px; border-left: 4px solid #ef4444;">
+                            <p style="margin: 0; color: #991b1b;">⚠️ Payment method details not available. Please contact the shop.</p>
+                        </div>
+                    `;
+                }
+                
+                const modalContent = modal.querySelector('#paymentDetailsContent');
+                if (modalContent) {
+                    modalContent.innerHTML = paymentInstructionsHTML;
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error loading payment details:', error);
+        });
+    
+    modal.innerHTML = `
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-receipt"></i> Payment Details</h2>
+                <button class="close-modal" onclick="closePaymentDetailsModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div style="padding: 25px;">
+                <div style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); padding: 20px; border-radius: 12px; border-left: 4px solid #10b981; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <span style="font-size: 16px; color: #059669; font-weight: 600;">Total Amount</span>
+                        <span style="font-size: 32px; font-weight: 800; color: #059669;">₱${totalPrice}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 2px solid #d1fae5;">
+                        <div>
+                            <p style="margin: 0; font-size: 14px; color: #6b7280;">Payment Method</p>
+                            <p style="margin: 5px 0 0 0; font-size: 16px; font-weight: 600; color: #059669; text-transform: uppercase;">${paymentMethod}</p>
+                        </div>
+                        <span class="status-badge status-${apt.paymentStatus || 'pending'}" style="font-size: 12px; padding: 6px 12px;">
+                            ${apt.paymentStatus || 'pending'}
+                        </span>
+                    </div>
+                </div>
+                
+                <div id="paymentDetailsContent">
+                    <div style="text-align: center; padding: 40px 20px;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 36px; color: #667eea;"></i>
+                        <p style="margin-top: 15px; color: #6b7280;">Loading payment details...</p>
+                    </div>
+                </div>
+                
+                ${apt.paymentStatus === 'pending' ? `
+                    <div style="margin-top: 25px; padding: 15px; background: #fef3c7; border-radius: 10px; border-left: 4px solid #f59e0b;">
+                        <p style="margin: 0; color: #92400e; font-size: 14px;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong> Payment Required</strong><br>
+                            Please complete the payment using the details above. Once paid, the admin will confirm your payment.
+                        </p>
+                    </div>
+                ` : ''}
+                
+                <div style="margin-top: 20px; text-align: right;">
+                    <button onclick="closePaymentDetailsModal()" style="padding: 12px 24px; background: #667eea; color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer;">
+                        <i class="fas fa-check"></i> Got it
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+}
+
+function closePaymentDetailsModal() {
+    const modal = document.getElementById('paymentDetailsModal');
+    if (modal) {
+        modal.classList.remove('active');
+        setTimeout(() => modal.remove(), 300);
+    }
+}
+
+
+function logout() {
+    const modal = document.createElement('div');
+    modal.className = 'logout-modal';
+    modal.innerHTML = `
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16,17 21,12 16,7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </div>
+            <h2>Sign Out</h2>
+            <p>Are you sure you want to sign out of FurCare Admin?</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+                <button class="btn-confirm" onclick="confirmLogout()">Sign Out</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+    modal.querySelector('.modal-backdrop').onclick = closeLogoutModal;
+}
+
+function closeLogoutModal() {
+    const modal = document.querySelector('.logout-modal');
+    if (modal) {
+        modal.style.animation = 'modalFadeIn 0.2s ease reverse';
+        setTimeout(() => modal.remove(), 200);
+    }
+}
+
+function confirmLogout() {
+    const modal = document.querySelector('.logout-modal');
+    const actions = modal.querySelector('.modal-actions');
+    
+    actions.innerHTML = `
+        <div class="loading-state">
+            <div class="spinner"></div>
+            <span>Signing out...</span>
+        </div>
+    `;
+    
+    setTimeout(() => {
+        localStorage.removeItem('furcare_token');
+        localStorage.removeItem('furcare_user');
+        sessionStorage.removeItem('furcare_token');
+        sessionStorage.removeItem('furcare_user');
+        window.location.href = '../index.html';
+    }, 800);
+}
+
+
+
+async function getCustomerBadgeForAppointment(userId, userInfo) {
+    if (!userId) return '';
+    
+    try {
+        const token = localStorage.getItem('furcare_token');
+        const response = await fetch(`http://localhost:3001/api/appointments/user/${userId}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        const data = await response.json();
+        if (data.success && data.data) {
+            const completedAppointments = data.data.filter(apt => apt.status === 'completed').length;
+            
+            if (completedAppointments >= 10) {
+                return '<span class="customer-badge badge-vip">👑 VIP</span>';
+            } else if (completedAppointments >= 3) {
+                return '<span class="customer-badge badge-active">🔥 ACTIVE</span>';
+            } else if (completedAppointments === 0) {
+                return '<span class="customer-badge badge-new">✨ NEW</span>';
+            }
+        }
+    } catch (error) {
+        console.error('Error fetching customer badge:', error);
+    }
+    
+    return '';
+}
+
+
+function getDiscountBadgeColor(type) {
+    const colors = {
+        'vip': {
+            bg: '#fef3c7',
+            border: '#f59e0b',
+            text: '#92400e'
+        },
+        'active': {
+            bg: '#d1fae5',
+            border: '#10b981',
+            text: '#065f46'
+        },
+        'new': {
+            bg: '#e0e7ff',
+            border: '#667eea',  
+        },
+    };
+    
+    return colors[type] || colors['new'];
+}
+
+function getDiscountIcon(type) {
+    const icons = {
+        'vip': '👑',
+        'active': '💎',
+        'new': '🎁'
+    };
+    
+    return icons[type] || '💰';
+}
+
+
+    </script>
+</body>
+</html>

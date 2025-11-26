@@ -1,0 +1,529 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - FurCare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/profile.css">
+    <link rel="shortcut icon" type="image/x-icon" href="logo.png" />
+
+</head>
+<body>
+    <div class="main-content">
+        <div class="page-header">
+            <h1>My Profile</h1>
+            <p>Manage your account settings and preferences</p>
+        </div>
+
+        <div class="profile-header">
+            <div class="profile-picture-section">
+                <div class="profile-picture-wrapper">
+                    <div class="profile-picture" id="profilePicture">
+                        <span id="avatarDisplay">U</span>
+                    </div>
+                    <div class="upload-overlay" onclick="document.getElementById('profilePictureInput').click()">
+                        <i class="fas fa-camera"></i>
+                        <span>Change Photo</span>
+                    </div>
+                    <input type="file" id="profilePictureInput" accept="image/*" onchange="handleProfilePictureUpload(event)">
+                </div>
+                
+                <h1 id="profileName">User Name</h1>
+                <p id="profileEmail">user@email.com</p>
+                
+                <div id="customerBadges"></div>
+                
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <div class="stat-number" id="totalPets">0</div>
+                        <div class="stat-label">Pets</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="totalAppointments">0</div>
+                        <div class="stat-label">Visits</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="memberDays">0</div>
+                        <div class="stat-label">Days Member</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-sections">
+            <div class="section-card">
+                <h2>Personal Information</h2>
+                <form id="personalInfoForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>First Name</label>
+                            <input type="text" id="firstName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <input type="text" id="lastName" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="phone" required>
+                    </div>
+                    <div class="action-buttons">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="section-card">
+                <h2>Change Password</h2>
+                <div class="info-box">
+                    <p>For your security, please use a strong password with at least 8 characters, including uppercase, lowercase, and numbers.</p>
+                </div>
+                <form id="passwordForm">
+                    <div class="form-group">
+                        <label>Current Password</label>
+                        <input type="password" id="currentPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" id="newPassword" required minlength="8">
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm New Password</label>
+                        <input type="password" id="confirmPassword" required minlength="8">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Password</button>
+                </form>
+            </div>
+
+            <div class="section-card">
+                <h2>Notification Preferences</h2>
+                <div class="form-group">
+                    <label class="checkbox-group">
+                        <input type="checkbox" id="emailNotif" checked>
+                        Email Notifications
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-group">
+                        <input type="checkbox" id="smsNotif" checked>
+                        SMS Notifications
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-group">
+                        <input type="checkbox" id="birthdayReminder" checked>
+                        Pet Birthday Reminders
+                    </label>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="saveNotifications()">Save Preferences</button>
+            </div>
+
+            <div class="section-card">
+                <h2>Account Actions</h2>
+                <div class="info-box">
+                    <p><strong>Logout:</strong> Sign out from your current session.</p>
+                </div>
+                <button type="button" class="btn btn-secondary" onclick="logout()">Logout</button>
+                
+                <div class="info-box warning" style="margin-top: 30px;">
+                    <p><strong>Delete Account:</strong> This action is permanent and cannot be undone. All your data, including pets, appointments, and photos will be deleted.</p>
+                </div>
+                <button type="button" class="btn btn-danger" onclick="deleteAccount()">Delete Account</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="header.js"></script>
+    <script>
+        const API_URL = 'http://localhost:3001/api';
+        let currentUser = null;
+
+        function showMessage(message, type = 'success') {
+            const messageDiv = document.createElement('div');
+            messageDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                padding: 15px 25px;
+                border-radius: 12px;
+                color: white;
+                font-weight: 600;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+                transform: translateX(400px);
+                transition: all 0.3s ease;
+            `;
+            
+            if (type === 'success') {
+                messageDiv.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+            } else if (type === 'error') {
+                messageDiv.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+            } else {
+                messageDiv.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+            }
+            
+            messageDiv.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'info'}-circle"></i> ${message}`;
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => messageDiv.style.transform = 'translateX(0)', 100);
+            setTimeout(() => {
+                messageDiv.style.transform = 'translateX(400px)';
+                setTimeout(() => messageDiv.remove(), 300);
+            }, 3000);
+        }
+
+        function handleProfilePictureUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const profilePicture = document.getElementById('profilePicture');
+                    profilePicture.innerHTML = `<img src="${e.target.result}" alt="Profile Picture">`;
+                    localStorage.setItem('furcare_profile_picture', e.target.result);
+                    showMessage('Profile picture updated! (Note: This is stored locally)', 'success');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function getCustomerBadge(visits, joinDate) {
+            const now = new Date();
+            const joined = new Date(joinDate);
+            const daysSinceJoin = Math.floor((now - joined) / (1000 * 60 * 60 * 24));
+            
+            let badges = [];
+            
+            if (visits >= 10) {
+                badges.push('<span class="customer-type-badge badge-vip">👑 VIP MEMBER</span>');
+            } else if (visits >= 3) {
+                badges.push('<span class="customer-type-badge badge-active">🔥 ACTIVE CUSTOMER</span>');
+            }
+            
+            if (daysSinceJoin <= 30) {
+                badges.push('<span class="customer-type-badge badge-new">✨ NEW MEMBER</span>');
+            }
+            
+            return badges.join('');
+        }
+
+        async function loadUserStats() {
+            try {
+                const token = localStorage.getItem('furcare_token');
+                const userId = currentUser._id;
+
+                const [petsResponse, appointmentsResponse] = await Promise.all([
+                    fetch(`${API_URL}/pets/owner/${userId}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    }),
+                    fetch(`${API_URL}/appointments/user/${userId}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    })
+                ]);
+
+                const petsData = await petsResponse.json();
+                const appointmentsData = await appointmentsResponse.json();
+
+                const totalPets = petsData.success && petsData.pets ? petsData.pets.length : 0;
+                const totalVisits = appointmentsData.success && appointmentsData.data 
+                    ? appointmentsData.data.filter(apt => apt.status === 'completed').length 
+                    : 0;
+
+                const joinDate = new Date(currentUser.createdAt);
+                const now = new Date();
+                const memberDays = Math.floor((now - joinDate) / (1000 * 60 * 60 * 24));
+
+                document.getElementById('totalPets').textContent = totalPets;
+                document.getElementById('totalAppointments').textContent = totalVisits;
+                document.getElementById('memberDays').textContent = memberDays;
+
+                const badgesHTML = getCustomerBadge(totalVisits, currentUser.createdAt);
+                document.getElementById('customerBadges').innerHTML = badgesHTML;
+
+            } catch (error) {
+            }
+        }
+
+        async function loadUserData() {
+            try {
+                const token = localStorage.getItem('furcare_token');
+                if (!token) {
+                    window.location.href = '../index.html';
+                    return;
+                }
+
+                const response = await fetch(`${API_URL}/auth/me`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentUser = data.user;
+                    
+                    document.getElementById('profileName').textContent = `${data.user.firstName} ${data.user.lastName}`;
+                    document.getElementById('profileEmail').textContent = data.user.email;
+                    
+                    const savedPicture = localStorage.getItem('furcare_profile_picture');
+                    const profilePicture = document.getElementById('profilePicture');
+                    
+                    if (savedPicture) {
+                        profilePicture.innerHTML = `<img src="${savedPicture}" alt="Profile Picture">`;
+                    } else if (data.user.profilePicture) {
+                        profilePicture.innerHTML = `<img src="${data.user.profilePicture}" alt="Profile Picture">`;
+                    } else {
+                        document.getElementById('avatarDisplay').textContent = data.user.firstName.charAt(0).toUpperCase();
+                    }
+                    
+                    document.getElementById('firstName').value = data.user.firstName;
+                    document.getElementById('lastName').value = data.user.lastName;
+                    document.getElementById('email').value = data.user.email;
+                    document.getElementById('phone').value = data.user.phone || '';
+                    
+                    if (data.user.notificationPreferences) {
+                        document.getElementById('emailNotif').checked = data.user.notificationPreferences.email;
+                        document.getElementById('smsNotif').checked = data.user.notificationPreferences.sms;
+                        document.getElementById('birthdayReminder').checked = data.user.notificationPreferences.birthday;
+                    }
+
+                    localStorage.setItem('furcare_user', JSON.stringify(data.user));
+                    
+                    await loadUserStats();
+                } else {
+                    showMessage('Failed to load user data', 'error');
+                    if (response.status === 401) {
+                        localStorage.removeItem('furcare_token');
+                        window.location.href = '../index.html';
+                    }
+                }
+            } catch (error) {
+                showMessage('Error connecting to server', 'error');
+            }
+        }
+
+        document.getElementById('personalInfoForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const updatedData = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+            };
+
+            try {
+                const token = localStorage.getItem('furcare_token');
+                const response = await fetch(`${API_URL}/auth/profile`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(updatedData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('✅ Profile updated successfully!', 'success');
+                    loadUserData(); 
+                } else {
+                    showMessage(data.message || 'Failed to update profile', 'error');
+                }
+            } catch (error) {
+                showMessage('Error connecting to server', 'error');
+            }
+        });
+
+        document.getElementById('passwordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const currentPass = document.getElementById('currentPassword').value;
+            const newPass = document.getElementById('newPassword').value;
+            const confirmPass = document.getElementById('confirmPassword').value;
+
+            if (newPass !== confirmPass) {
+                showMessage('❌ Passwords do not match!', 'error');
+                return;
+            }
+
+            if (newPass.length < 8) {
+                showMessage('❌ Password must be at least 8 characters long!', 'error');
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem('furcare_token');
+                const response = await fetch(`${API_URL}/auth/change-password`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        currentPassword: currentPass,
+                        newPassword: newPass
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('✅ Password updated successfully!', 'success');
+                    document.getElementById('passwordForm').reset();
+                } else {
+                    showMessage(data.message || 'Failed to update password', 'error');
+                }
+            } catch (error) {
+                showMessage('Error connecting to server', 'error');
+            }
+        });
+
+        function resetForm() {
+            if (confirm('Reset all changes?')) {
+                loadUserData();
+            }
+        }
+
+        function logout() {
+            const modal = document.createElement('div');
+            modal.className = 'logout-modal';
+            modal.innerHTML = `
+                <div class="modal-backdrop"></div>
+                <div class="modal-content">
+                    <div class="modal-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16,17 21,12 16,7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                    </div>
+                    <h2>Sign Out</h2>
+                    <p>Are you sure you want to sign out of FurCare?</p>
+                    <div class="modal-actions">
+                        <button class="btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+                        <button class="btn-confirm" onclick="confirmLogout()">Sign Out</button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+            modal.querySelector('.modal-backdrop').onclick = closeLogoutModal;
+        }
+
+        function closeLogoutModal() {
+            const modal = document.querySelector('.logout-modal');
+            if (modal) {
+                modal.style.animation = 'modalFadeIn 0.2s ease reverse';
+                setTimeout(() => modal.remove(), 200);
+            }
+        }
+
+        function confirmLogout() {
+            const modal = document.querySelector('.logout-modal');
+            const actions = modal.querySelector('.modal-actions');
+            
+            actions.innerHTML = `
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <span>Signing out...</span>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                localStorage.removeItem('furcare_token');
+                localStorage.removeItem('furcare_user');
+                sessionStorage.removeItem('furcare_token');
+                sessionStorage.removeItem('furcare_user');
+                window.location.href = '../index.html';
+            }, 800);
+        }
+
+        async function deleteAccount() {
+            const confirmed = confirm('⚠️ WARNING: This will permanently delete your account and all associated data. This action cannot be undone!\n\nAre you absolutely sure?');
+            
+            if (confirmed) {
+                const doubleConfirm = prompt('Type "DELETE" to confirm account deletion:');
+                if (doubleConfirm === 'DELETE') {
+                    try {
+                        const token = localStorage.getItem('furcare_token');
+                        const response = await fetch(`${API_URL}/auth/profile`, {
+                            method: 'DELETE',
+                            headers: {
+                                'Authorization': `Bearer ${token}`
+                            }
+                        });
+
+                        const data = await response.json();
+
+                        if (data.success) {
+                            showMessage('Your account has been deleted.', 'success');
+                            localStorage.clear();
+                            sessionStorage.clear();
+                            setTimeout(() => {
+                                window.location.href = '../index.html';
+                            }, 1500);
+                        } else {
+                            showMessage(data.message || 'Failed to delete account', 'error');
+                        }
+                    } catch (error) {
+                        showMessage('Error connecting to server', 'error');
+                    }
+                } else {
+                    showMessage('Account deletion cancelled.', 'info');
+                }
+            }
+        }
+
+        async function saveNotifications() {
+            const notifSettings = {
+                email: document.getElementById('emailNotif').checked,
+                sms: document.getElementById('smsNotif').checked,
+                birthday: document.getElementById('birthdayReminder').checked
+            };
+
+            try {
+                const token = localStorage.getItem('furcare_token');
+                const response = await fetch(`${API_URL}/auth/notifications`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(notifSettings)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('✅ Notification preferences saved!', 'success');
+                } else {
+                    showMessage(data.message || 'Failed to save preferences', 'error');
+                }
+            } catch (error) {
+                showMessage('Error connecting to server', 'error');
+            }
+        }
+
+        loadUserData();
+
+        if (typeof loadNavigationHeader === 'function') {
+            loadNavigationHeader('profile');
+        }
+
+        if (typeof checkUserAuth === 'function') {
+            checkUserAuth();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,2912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - FurCare</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/appointment.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+     <link rel="shortcut icon" type="image/x-icon" href="logo.png" />
+
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h1>Book an Appointment</h1>
+            <p>Schedule grooming services for your furry friend</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-step active">
+                <div class="progress-circle">1</div>
+                <div class="progress-label">Service</div>
+            </div>
+            <div class="progress-step">
+                <div class="progress-circle">2</div>
+                <div class="progress-label">Details</div>
+            </div>
+            <div class="progress-step">
+                <div class="progress-circle">3</div>
+                <div class="progress-label">Date & Time</div>
+            </div>
+            <div class="progress-step">
+                <div class="progress-circle">4</div>
+                <div class="progress-label">Confirm</div>
+            </div>
+        </div>
+
+        <form class="booking-form" id="bookingForm">
+            <div class="form-step active" data-step="1">
+                <h2>Select Service</h2>
+                <div class="loading" id="servicesLoading">Loading services...</div>
+                
+                <div id="servicesGrid" style="display:none;">
+                    <div class="form-group" style="max-width: 600px; margin: 0 auto;">
+                        <label for="serviceDropdown" style="font-size: 16px; font-weight: 600; color: #1f2937; margin-bottom: 10px; display: block;">
+                            <i class="fas fa-cut"></i> Select Service *
+                        </label>
+                        <select id="serviceDropdown" class="form-control"></select>
+                        <div id="servicePreview" style="display: none; margin-top: 20px; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px; color: white; box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);">
+                            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                                <div id="previewIcon" style="font-size: 48px;">🐾</div>
+                                <div>
+                                    <h3 id="previewName" style="margin: 0; font-size: 22px;">Service Name</h3>
+                                    <p id="previewDesc" style="margin: 5px 0 0 0; opacity: 0.9;">Description</p>
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px;">
+                                <div><div style="font-size: 12px; opacity: 0.8;">Dogs</div><div id="previewDogPrice" style="font-size: 20px; font-weight: 700;">₱0</div></div>
+                                <div><div style="font-size: 12px; opacity: 0.8;">Cats</div><div id="previewCatPrice" style="font-size: 20px; font-weight: 700;">₱0</div></div>
+                                <div><div style="font-size: 12px; opacity: 0.8;">Duration</div><div id="previewDuration" style="font-size: 20px; font-weight: 700;">0 min</div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="styleSelection" style="display:none; margin-top: 30px;">
+                    <h3>Select Pet Type & Style</h3>
+                    <div class="form-group">
+                        <label>Pet Type</label>
+                        <select id="petTypeSelect" class="form-control">
+                            <option value="dog">Dog</option>
+                            <option value="cat">Cat</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Select Style</label>
+                        <div class="styles-grid" id="stylesGrid"></div>
+                    </div>
+                </div>
+
+                <div id="addonSelection" style="display:none; margin-top: 30px;">
+                    <h3><i class="fas fa-plus-circle" style="color: #10b981;"></i> Add-ons (Optional)</h3>
+                    <p style="color: #6b7280; margin-bottom: 15px;">Select multiple add-ons to enhance your pet's grooming experience</p>
+                    <div id="addonsCheckboxGrid" class="addons-checkbox-grid"></div>
+                    <div id="selectedAddonsList" style="margin-top: 15px;"></div>
+                </div>
+            </div>
+
+            <div class="form-step" data-step="2">
+                <h2>Pet & Groomer Details</h2>
+                <div class="form-group">
+                    <label>Select Your Pet *</label>
+                    <select id="petSelect" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Preferred Groomer *</label>
+                    <select id="groomerSelect" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Special Instructions (Optional)</label>
+                    <textarea id="instructions" class="form-control" rows="4" placeholder="Any allergies, preferences, or special requests..."></textarea>
+                </div>
+                <div class="notification-preferences">
+                    <h4><i class="fas fa-bell"></i> Notification Preferences</h4>
+                    <div class="notif-option">
+                        <input type="checkbox" id="emailNotif" checked>
+                        <label for="emailNotif">Email notifications</label>
+                    </div>
+                    <div class="notif-option">
+                        <input type="checkbox" id="smsNotif" checked>
+                        <label for="smsNotif">SMS notifications</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-step" data-step="3">
+                <h2>Select Date & Time</h2>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-calendar-check"></i> Check-in Date *</label>
+                    <select id="appointmentDate" class="form-control" required>
+                        <option value="">-- Select check-in date --</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="checkoutDateGroup" style="display: none;">
+                    <label><i class="fas fa-calendar-times"></i> Check-out Date *</label>
+                    <select id="appointmentEndDate" class="form-control">
+                        <option value="">-- Select check-out date --</option>
+                    </select>
+                </div>
+
+                <div id="boardingStayPreview" style="display: none; margin: 20px 0; padding: 20px; background: linear-gradient(135deg, #10b981, #059669); border-radius: 15px; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);">
+                    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                        <i class="fas fa-moon" style="font-size: 40px;"></i>
+                        <div style="flex: 1;">
+                            <h3 id="stayDurationText" style="margin: 0; font-size: 24px; font-weight: 700;">1 Night Stay</h3>
+                            <p id="stayDatesText" style="margin: 5px 0 0 0; font-size: 14px; opacity: 0.9;">Dec 24 - Dec 25, 2024</p>
+                        </div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 10px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span style="font-size: 14px;">Rate per night:</span>
+                            <span id="roomPricePerNight" style="font-size: 18px; font-weight: 700;">₱500</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.3);">
+                            <span style="font-size: 16px; font-weight: 600;">Total Cost:</span>
+                            <span id="totalBoardingCost" style="font-size: 24px; font-weight: 700;">₱1,500</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-clock"></i> Time Slot *</label>
+                    <div class="loading" id="slotsLoading" style="display:none;">Loading available slots...</div>
+                    <div class="time-slots" id="timeSlots">
+                        <p class="info-text">Please select a date first</p>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="form-step" data-step="4">
+                <h2>Confirm Booking</h2>
+                <div class="summary-box">
+                    <div class="summary-item"><span>Service:</span><strong id="summaryService">-</strong></div>
+                    <div class="summary-item" id="summaryStyleRow" style="display:none;"><span>Style:</span><strong id="summaryStyle">-</strong></div>
+                    <div class="summary-item" id="summaryAddonsRow" style="display:none;"><span>Add-ons:</span><strong id="summaryAddons">-</strong></div>
+                    <div class="summary-item"><span>Pet:</span><strong id="summaryPet">-</strong></div>
+                    <div class="summary-item"><span>Groomer:</span><strong id="summaryGroomer">-</strong></div>
+                    <div class="summary-item"><span>Date:</span><strong id="summaryDate">-</strong></div>
+                    <div class="summary-item"><span>Time:</span><strong id="summaryTime">-</strong></div>
+                    <div class="summary-total"><span>Total Amount:</span><span id="summaryTotal">₱0</span></div>
+                </div>
+                
+                <div class="form-group">
+                    <label id="paymentLabel">Payment Method * (Pay after service)</label>
+                    <div class="payment-methods-grid" id="paymentMethodsGrid"></div>
+                    <small class="payment-note" id="paymentNote">
+                        <i class="fas fa-info-circle"></i> Payment will be collected after your appointment is completed.
+                    </small>
+                </div>
+                
+                <div id="boardingPaymentNotice" style="display: none; margin: 20px 0; padding: 20px; background: linear-gradient(135deg, #fef3c7, #fde68a); border-left: 4px solid #f59e0b; border-radius: 12px;">
+                    <div style="display: flex; align-items: start; gap: 15px;">
+                        <i class="fas fa-exclamation-triangle" style="color: #f59e0b; font-size: 28px; margin-top: 3px;"></i>
+                        <div>
+                            <h4 style="margin: 0 0 10px 0; color: #92400e; font-size: 18px; font-weight: 700;">
+                                🏠 Full Pre-payment Required for Boarding
+                            </h4>
+                            <p style="margin: 0 0 12px 0; color: #78350f; font-size: 14px; line-height: 1.6;">
+                                To secure your pet's room reservation, <strong>full payment is required before check-in</strong>. This ensures your booking is confirmed and your selected room is reserved for your pet's stay.
+                            </p>
+                            <ul style="margin: 0; padding-left: 20px; color: #78350f; font-size: 13px; line-height: 1.8;">
+                                <li><strong>Payment Due:</strong> Before check-in date</li>
+                                <li><strong>Cancellation Policy:</strong> Full refund if cancelled 24 hours before check-in</li>
+                                <li><strong>No-show Policy:</strong> Non-refundable if pet doesn't arrive on check-in date</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="agreement-section">
+                    <div class="checkbox-group-custom">
+                        <input type="checkbox" id="agreePolicy" required>
+                        <label for="agreePolicy">
+                            I agree to the <a href="javascript:void(0);" class="terms-link" onclick="showAppointmentPolicy()">appointment policy</a> and 
+                            <a href="javascript:void(0);" class="terms-link" onclick="showFullTerms()">terms & conditions</a>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button type="button" class="btn btn-secondary" id="prevBtn" onclick="changeStep(-1)" style="display: none;">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button type="button" class="btn btn-primary" id="nextBtn" onclick="changeStep(1)">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script src="api.js"></script>
+    <script src="header.js"></script>
+</body>
+</html>
+
+<script>
+
+const API_URL = 'http://localhost:3001/api';
+let currentStep = 1;
+let currentUser = null;
+let selectedService = null;
+let selectedStyle = null;
+let selectedAddons = [];
+let selectedPet = null;
+let selectedGroomer = null;
+let selectedDate = null;
+let selectedTimeSlot = null;
+let selectedPaymentMethod = null;
+let allServices = [];
+let allPets = [];
+let allStaff = [];
+let isBookingInProgress = false;
+let bookingCompleted = false;
+let birthdayDiscountInfo = null;
+let customerDiscountInfo = null;
+let currentSubtotal = 0; 
+let currentFinalTotal = 0;
+
+
+
+
+const token = localStorage.getItem('furcare_token');
+let api = null;
+
+const icons = {
+    'Full Grooming': '✂️', 'Haircut & Styling': '💇', 'Dental Care & Tooth Brushing': '🦷',
+    'Bath & Blow Dry': '🛁', 'Ear Cleaning': '👂', 'Pet Boarding': '🏠',
+    'Spa Treatment': '💆', 'Flea & Tick Treatment': '🐛', 'Home Service': '🚗'
+};
+
+function initializeAPI() {
+    if (window.apiService) {
+        api = window.apiService;
+        if (token) api.setToken(token);
+        return true;
+    }
+    return false;
+}
+
+function getPhilippineTime() {
+    const now = new Date();
+    const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+    return new Date(utcTime + (8 * 3600000));
+}
+
+function formatPhilippineDate(date) {
+    const yyyy = date.getFullYear();
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const dd = String(date.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+}
+
+function formatTimeDisplay(timeStr) {
+    const [hour, min] = timeStr.split(':').map(Number);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const displayHour = hour % 12 || 12;
+    return `${displayHour}:${min.toString().padStart(2, '0')} ${ampm}`;
+}
+
+function showMessage(message, type = 'success', duration = 4000) {
+    const existingToast = document.querySelector('.message-toast');
+    if (existingToast) existingToast.remove();
+
+    const toast = document.createElement('div');
+    toast.className = `message-toast ${type}`;
+    const toastIcons = { success: '✓', error: '✕', info: 'ℹ', warning: '⚠' };
+    
+    toast.innerHTML = `
+        <div class="message-toast-icon">${toastIcons[type]}</div>
+        <div class="message-toast-content">${message}</div>
+        <button class="message-toast-close" onclick="this.parentElement.remove()">×</button>
+    `;
+
+    document.body.appendChild(toast);
+    setTimeout(() => toast.classList.add('show'), 100);
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 400);
+    }, duration);
+}
+
+function getServiceType(service) {
+    const name = service.serviceName.toLowerCase();
+    if (name.includes('boarding')) {
+        return 'boarding';
+    } else {
+        return 'regular';
+    }
+}
+
+async function loadCurrentUser() {
+    try {
+        const response = await fetch('http://localhost:3001/api/auth/me', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await response.json();
+        if (data.success) {
+            currentUser = data.user;
+        } else {
+            window.location.href = 'loginreg.html';
+        }
+    } catch (error) {
+        showMessage('Error loading user information', 'error');
+    }
+}
+
+async function loadServices() {
+    const container = document.getElementById('servicesGrid');
+    const loading = document.getElementById('servicesLoading');
+    
+    try {
+        loading.style.display = 'block';
+        loading.textContent = 'Loading services...';
+        
+        const response = await fetch('http://localhost:3001/api/services');
+        const result = await response.json();
+        
+        
+        if (result.success) {
+            allServices = result.data.filter(s => s.isActive);
+            displayServices();
+        } else {
+            throw new Error(result.message || 'Failed to load services');
+        }
+    } catch (error) {
+        loading.style.display = 'none';
+        container.style.display = 'block';
+        container.innerHTML = '<p class="error">Failed to load services. Please refresh the page.</p>';
+        showMessage('Failed to load services: ' + error.message, 'error');
+    }
+}
+
+function displayServices() {
+    const container = document.getElementById('servicesGrid');
+    const loading = document.getElementById('servicesLoading');
+    
+    loading.style.display = 'none';
+    container.style.display = 'block';
+    
+    if (allServices.length === 0) {
+        container.innerHTML = '<p class="error">No services available</p>';
+        return;
+    }
+
+    const dropdown = document.getElementById('serviceDropdown');
+    dropdown.innerHTML = '<option value="">-- Choose a service --</option>';
+    
+    window.serviceMap = {};
+    
+    allServices.reverse().forEach(service => {
+        const icon = icons[service.serviceName] || '🐾';
+        window.serviceMap[service._id] = service;
+        dropdown.innerHTML += `<option value="${service._id}">${icon} ${service.serviceName} - ₱${service.dogPrice}</option>`;
+    });
+
+    dropdown.addEventListener('change', function(e) {
+        const serviceId = this.value;
+        
+        if (!serviceId) {
+            document.getElementById('servicePreview').style.display = 'none';
+            selectedService = null;
+            document.getElementById('styleSelection').style.display = 'none';
+            document.getElementById('addonSelection').style.display = 'none';
+            return;
+        }
+
+        const service = window.serviceMap[serviceId];
+        
+        if (!service) {
+            return;
+        }
+        
+        selectedService = service;
+        
+        const preview = document.getElementById('servicePreview');
+        preview.style.display = 'block';
+        
+        const icon = icons[service.serviceName] || '🐾';
+        document.getElementById('previewIcon').textContent = icon;
+        document.getElementById('previewName').textContent = service.serviceName;
+        document.getElementById('previewDesc').textContent = service.description || 'Professional pet grooming service';
+        document.getElementById('previewDogPrice').textContent = '₱' + service.dogPrice;
+        document.getElementById('previewCatPrice').textContent = '₱' + (service.catPrice || service.dogPrice);
+        document.getElementById('previewDuration').textContent = service.duration + ' min';
+        
+        selectService(serviceId);
+    });
+    
+}
+
+function selectService(serviceId) {
+    selectedService = allServices.find(s => s._id === serviceId);
+    selectedStyle = null;
+    selectedAddons = [];
+
+
+    const serviceType = getServiceType(selectedService);
+
+    const styleDiv = document.getElementById('styleSelection');
+    const addonDiv = document.getElementById('addonSelection');
+    const groomerGroup = document.getElementById('groomerSelect').closest('.form-group');
+
+    if (serviceType === 'boarding') {
+        if (groomerGroup) {
+            groomerGroup.style.display = 'none';
+        }
+        styleDiv.style.display = 'none';
+        
+        if (selectedService.hasAddons && 
+            selectedService.addons && 
+            selectedService.addons.length > 0) {
+            addonDiv.style.display = 'block';
+            loadBoardingRoomsAsAddons();
+        } else {
+            addonDiv.style.display = 'none';
+        }
+    } else {
+        if (groomerGroup) {
+            groomerGroup.style.display = 'block';
+        }
+        
+        if (selectedService.hasStyles && 
+            selectedService.styles && 
+            selectedService.styles.length > 0) {
+            styleDiv.style.display = 'block';
+            loadStyles();
+        } else {
+            styleDiv.style.display = 'none';
+        }
+
+        if (selectedService.hasAddons && 
+            selectedService.addons && 
+            selectedService.addons.length > 0) {
+            addonDiv.style.display = 'block';
+            loadAddons();
+        } else {
+            addonDiv.style.display = 'none';
+        }
+    }
+}
+
+function loadBoardingRoomsAsAddons() {
+    const grid = document.getElementById('addonsCheckboxGrid');
+    const selectedList = document.getElementById('selectedAddonsList');
+    
+    if (!selectedService.addons || selectedService.addons.length === 0) {
+        grid.innerHTML = '<p class="info-text">No rooms available for boarding</p>';
+        return;
+    }
+
+    selectedAddons = [];
+    
+    const allRooms = selectedService.addons.filter(a => 
+        a.name.toLowerCase().includes('room') || 
+        a.name.toLowerCase().includes('suite') ||
+        a.name.toLowerCase().includes('kennel') ||
+        a.name.toLowerCase().includes('deluxe') ||
+        a.name.toLowerCase().includes('vip')
+    );
+    
+    const serviceAddons = selectedService.addons.filter(a => 
+        !a.name.toLowerCase().includes('room') &&
+        !a.name.toLowerCase().includes('suite') &&
+        !a.name.toLowerCase().includes('kennel') &&
+        !a.name.toLowerCase().includes('deluxe') &&
+        !a.name.toLowerCase().includes('vip')
+    );
+    
+    let html = `
+        <div style="max-width: 1000px; margin: 0 auto;">
+            <!-- ✅ ROOM SELECTION SECTION -->
+            <div style="background: white; padding: 30px; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 30px;">
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <h3 style="margin: 0 0 8px 0; color: #1f2937; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        <i class="fas fa-home" style="color: #10b981;"></i>
+                        SELECT ROOM TYPE *
+                    </h3>
+                </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; max-width: 100%; margin: 0 auto; padding: 0 10px;">    `;
+    
+    allRooms.forEach((room, index) => {
+        const isStandard = room.name.toLowerCase().includes('standard');
+        const addOnPrice = isStandard ? 0 : room.price - (allRooms.find(r => r.name.toLowerCase().includes('standard'))?.price || room.price);
+        
+        html += `
+            <label class="room-selection-card" style="display: block; cursor: pointer; position: relative;">
+                <input type="radio" name="roomSelection" value="${room._id}" 
+                       data-room='${JSON.stringify(room).replace(/'/g, "&#39;")}' 
+                       ${index === 0 ? 'checked' : ''}
+                       style="position: absolute; opacity: 0; pointer-events: none;">
+                <div class="room-card-inner" style="
+                    padding: 25px 20px;
+                    border: 3px solid ${isStandard ? '#10b981' : '#e5e7eb'};
+                    border-radius: 16px;
+                    background: ${isStandard ? 'linear-gradient(135deg, #f0fdf4, #dcfce7)' : 'white'};
+                    transition: all 0.3s ease;
+                    text-align: center;
+                    position: relative;
+                ">
+                    ${isStandard ? '<div style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #10b981; color: white; padding: 4px 16px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;">BASE RATE</div>' : ''}
+                    <div style="font-size: 48px; margin-bottom: 12px;">
+                        ${isStandard ? '🏠' : room.name.toLowerCase().includes('deluxe') ? '⭐' : '👑'}
+                    </div>
+                    <h4 style="margin: 0 0 8px 0; font-size: 16px; color: #1f2937; font-weight: 800;">${room.name}</h4>
+                    <div style="font-size: 24px; font-weight: 900; color: ${isStandard ? '#10b981' : '#f59e0b'}; margin-bottom: 4px;">
+                        ${isStandard ? '' : '+'}₱${isStandard ? room.price : addOnPrice}
+                    </div>
+                    <div style="font-size: 11px; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px;">
+                        ${isStandard ? 'per night' : 'add-on'}
+                    </div>
+                </div>
+            </label>
+        `;
+    });
+    
+    html += `
+                </div>
+            </div>
+    `;
+    
+    if (serviceAddons.length > 0) {
+        html += `
+            <div style="background: white; padding: 30px; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <h3 style="margin: 0 0 8px 0; color: #1f2937; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        <i class="fas fa-plus-circle" style="color: #8b5cf6;"></i>
+                        ADDITIONAL SERVICES (Optional)
+                    </h3>
+                    <p style="color: #6b7280; margin: 0; font-size: 13px;">
+                        Select multiple add-ons to enhance your pet's grooming experience
+                    </p>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; max-width: 100%; margin: 0 auto; padding: 0 10px;">        `;
+        
+        serviceAddons.forEach(addon => {
+            const addonIcon = 
+                addon.name.toLowerCase().includes('photo') ? '📸' :
+                addon.name.toLowerCase().includes('meal') ? '🍖' :
+                addon.name.toLowerCase().includes('play') ? '🎾' :
+                addon.name.toLowerCase().includes('groom') ? '✂️' :
+                addon.name.toLowerCase().includes('blanket') ? '🛏️' : '🐾';
+            
+            html += `
+                <label class="service-addon-card" style="display: block; cursor: pointer; position: relative;">
+                    <input type="checkbox" value="${addon._id}" 
+                           class="service-addon-checkbox" 
+                           data-addon='${JSON.stringify(addon).replace(/'/g, "&#39;")}'
+                           style="position: absolute; opacity: 0; pointer-events: none;">
+                    <div class="service-card-inner" style="
+                        padding: 20px 15px;
+                        border: 2px solid #e5e7eb;
+                        border-radius: 14px;
+                        background: white;
+                        transition: all 0.3s ease;
+                        text-align: center;
+                    ">
+                        <div style="font-size: 40px; margin-bottom: 10px;">${addonIcon}</div>
+                        <h4 style="margin: 0 0 6px 0; font-size: 14px; color: #1f2937; font-weight: 700; line-height: 1.3;">${addon.name}</h4>
+                        <div style="font-size: 18px; font-weight: 800; color: #8b5cf6;">+₱${addon.price}</div>
+                        <div style="font-size: 11px; color: #9ca3af; margin-top: 2px;">/night</div>
+                    </div>
+                </label>
+            `;
+        });
+        
+        html += `
+                </div>
+            </div>
+        `;
+    }
+    
+    html += `</div>`;
+    
+    grid.innerHTML = html;
+    selectedAddons = [];
+
+    const style = document.createElement('style');
+    style.id = 'boarding-card-styles';
+    const existingStyle = document.getElementById('boarding-card-styles');
+    if (existingStyle) existingStyle.remove();
+    
+    style.textContent = `
+        .room-selection-card input:checked ~ .room-card-inner {
+            border-color: #10b981 !important;
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0) !important;
+            box-shadow: 0 8px 30px rgba(16, 185, 129, 0.3) !important;
+            transform: scale(1.05);
+        }
+        .room-selection-card input:checked ~ .room-card-inner::after {
+            content: '✓';
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 32px;
+            height: 32px;
+            background: #10b981;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.5);
+            border: 3px solid white;
+        }
+        .room-card-inner:hover {
+            border-color: #10b981 !important;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+        }
+        .service-addon-card input:checked ~ .service-card-inner {
+            border-color: #8b5cf6 !important;
+            background: linear-gradient(135deg, #f3e8ff, #e9d5ff) !important;
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.3) !important;
+            transform: scale(1.03);
+        }
+        .service-addon-card input:checked ~ .service-card-inner::after {
+            content: '✓';
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 28px;
+            height: 28px;
+            background: #8b5cf6;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            border: 3px solid white;
+        }
+        .service-card-inner:hover {
+            border-color: #8b5cf6 !important;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1) !important;
+        }
+    `;
+    document.head.appendChild(style);
+
+    const firstRoom = allRooms[0];
+    if (firstRoom) {
+        selectedAddons.push(firstRoom);
+    }
+
+document.querySelectorAll('input[name="roomSelection"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        updateBoardingSelection();
+        
+        document.getElementById('appointmentDate').value = '';
+        document.getElementById('appointmentEndDate').value = '';
+        document.getElementById('boardingStayPreview').style.display = 'none';
+        
+        const roomData = JSON.parse(this.getAttribute('data-room'));
+        loadBoardingDates(roomData._id);
+    });
+});
+
+    document.querySelectorAll('.service-addon-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', updateBoardingSelection);
+    });
+
+    updateBoardingSelection();
+}
+    
+    const firstRoomRadio = document.querySelector('input[name="roomSelection"]:checked');
+    if (firstRoomRadio && !isBookingInProgress && !bookingCompleted) {
+        const roomData = JSON.parse(firstRoomRadio.getAttribute('data-room'));
+        setTimeout(() => {
+            loadBoardingDates(roomData._id);
+        }, 200);
+    }
+
+
+function updateBoardingSelection() {
+    const selectedList = document.getElementById('selectedAddonsList');
+    
+    let selectedRoom = null;
+    const checkedRoom = document.querySelector('input[name="roomSelection"]:checked');
+    if (checkedRoom) {
+        try {
+            selectedRoom = JSON.parse(checkedRoom.getAttribute('data-room'));
+        } catch (e) {
+        }
+    }
+    
+    const selectedServices = [];
+    document.querySelectorAll('.service-addon-checkbox:checked').forEach(checkbox => {
+        try {
+            const addon = JSON.parse(checkbox.getAttribute('data-addon'));
+            selectedServices.push(addon);
+        } catch (e) {
+        }
+    });
+    
+    selectedAddons = [];
+    if (selectedRoom) {
+        selectedAddons.push(selectedRoom);
+    }
+    selectedServices.forEach(service => {
+        selectedAddons.push(service);
+    });
+    
+    const roomPrice = selectedRoom ? selectedRoom.price : 0;
+    const servicesTotal = selectedServices.reduce((sum, s) => sum + (Number(s.price) || 0), 0);
+    const pricePerNight = roomPrice + servicesTotal;
+    
+    let summaryHTML = `
+        <div style="max-width: 600px; margin: 25px auto 0; padding: 25px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 16px; box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div style="color: rgba(255,255,255,0.9); font-size: 13px; font-weight: 600; letter-spacing: 1px; margin-bottom: 8px;">RATE PER NIGHT</div>
+                <div style="color: white; font-size: 38px; font-weight: 900; text-shadow: 0 2px 15px rgba(0,0,0,0.2);">₱${pricePerNight}</div>
+            </div>
+            
+            <div style="background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border-radius: 12px; padding: 18px;">
+    `;
+    
+    if (selectedRoom) {
+        const isStandard = selectedRoom.name.toLowerCase().includes('standard');
+        summaryHTML += `
+            <div style="display: flex; align-items: center; gap: 10px; padding-bottom: 12px; ${selectedServices.length > 0 ? 'border-bottom: 1px solid rgba(255,255,255,0.2); margin-bottom: 12px;' : ''}">
+                <div style="font-size: 24px;">${isStandard ? '🏠' : '⭐'}</div>
+                <div style="flex: 1;">
+                    <div style="color: white; font-weight: 600; font-size: 14px;">${selectedRoom.name}</div>
+                    <div style="color: rgba(255,255,255,0.8); font-size: 12px;">₱${roomPrice}/night</div>
+                </div>
+            </div>
+        `;
+    }
+    
+    if (selectedServices.length > 0) {
+        selectedServices.forEach(service => {
+            summaryHTML += `
+                <div style="display: flex; align-items: center; gap: 10px; margin-top: 10px;">
+                    <div style="font-size: 18px;">✓</div>
+                    <div style="flex: 1;">
+                        <div style="color: white; font-weight: 600; font-size: 13px;">${service.name}</div>
+                        <div style="color: rgba(255,255,255,0.8); font-size: 12px;">+₱${service.price}/night</div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+    
+    summaryHTML += `
+            </div>
+            
+            ${servicesTotal > 0 ? `
+            <div style="margin-top: 15px; text-align: center; font-size: 12px; color: rgba(255,255,255,0.8);">
+                Room ₱${roomPrice} + Services ₱${servicesTotal}
+            </div>
+            ` : ''}
+        </div>
+    `;
+    
+    selectedList.innerHTML = summaryHTML;
+    
+    const startDate = document.getElementById('appointmentDate')?.value;
+    if (startDate) {
+        updateBoardingPreview();
+    }
+}
+
+function updateBoardingPreview() {
+    const startDate = document.getElementById('appointmentDate').value;
+    const endDate = document.getElementById('appointmentEndDate').value;
+    const preview = document.getElementById('boardingStayPreview');
+    
+    if (!startDate || !endDate) {
+        preview.style.display = 'none';
+        return;
+    }
+    
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    
+    if (end <= start) {
+        showMessage('Check-out date must be after check-in date', 'error');
+        document.getElementById('appointmentEndDate').value = '';
+        preview.style.display = 'none';
+        return;
+    }
+    
+    let roomPrice = 0;
+    const checkedRoom = document.querySelector('input[name="roomSelection"]:checked');
+    if (checkedRoom) {
+        try {
+            const room = JSON.parse(checkedRoom.getAttribute('data-room'));
+            roomPrice = room.price;
+        } catch (e) {
+        }
+    }
+    
+    const servicesTotal = Array.from(document.querySelectorAll('.service-addon-checkbox:checked')).reduce((sum, checkbox) => {
+        try {
+            const addon = JSON.parse(checkbox.getAttribute('data-addon'));
+            return sum + addon.price;
+        } catch (e) {
+            return sum;
+        }
+    }, 0);
+    
+    const nights = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+    
+    const pricePerNight = roomPrice + servicesTotal;
+    const totalCost = pricePerNight * nights;
+    
+    preview.style.display = 'block';
+    document.getElementById('stayDurationText').textContent = `${nights} ${nights === 1 ? 'Night' : 'Nights'} Stay`;
+    
+    const startFormatted = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const endFormatted = end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    document.getElementById('stayDatesText').textContent = `${startFormatted} to ${endFormatted}`;
+    
+    document.getElementById('roomPricePerNight').textContent = `₱${pricePerNight}`;
+    document.getElementById('totalBoardingCost').textContent = `₱${totalCost}`;
+    
+    selectedTimeSlot = {
+        slotId: null,
+        startTime: '00:00',
+        endTime: '23:59',
+        displayTime: `${nights} Night(s) Stay`,
+        isBoarding: true,
+        nights: nights,
+        startDate: startDate,  
+        endDate: endDate       
+    };
+    
+    console.log('✅ Boarding preview updated:', {
+        startDate,
+        endDate,
+        nights,
+        pricePerNight,
+        totalCost
+    });
+}
+
+async function loadStyles() {
+    const petType = document.getElementById('petTypeSelect').value;
+    
+    try {
+        const response = await fetch(`http://localhost:3001/api/services/${selectedService._id}`);
+        const result = await response.json();
+        
+        if (result.success && result.data) {
+            const fullService = result.data;
+            const styles = fullService.styles.filter(s => s.petType === petType);
+            const grid = document.getElementById('stylesGrid');
+
+            if (styles.length === 0) {
+                grid.innerHTML = '<p class="info-text">No styles available for ' + petType + 's</p>';
+                return;
+            }
+
+            grid.innerHTML = styles.map(style => `
+                <div class="style-option" data-style-id="${style._id}">
+                    ${style.imageUrl ? `<img src="${style.imageUrl}" alt="${style.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
+                    <div style="font-size: 48px; margin-bottom: 8px; ${style.imageUrl ? 'display: none;' : 'display: flex;'} justify-content: center; align-items: center; height: 140px; background: #f3f4f6; border-radius: 8px;">🐾</div>
+                    <div style="font-weight: 600; color: #1f2937; text-align: center;">${style.name}</div>
+                    <div style="color: #10b981; font-weight: 600; text-align: center; margin-top: 5px;">+₱${style.price}</div>
+                    ${style.description ? `<small style="color: #6b7280; font-size: 12px; display: block; text-align: center; margin-top: 5px;">${style.description}</small>` : ''}
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.style-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.style-option').forEach(o => o.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedStyle = styles.find(s => s._id === this.dataset.styleId);
+                });
+            });
+        }
+    } catch (error) {
+        const grid = document.getElementById('stylesGrid');
+        grid.innerHTML = '<p class="error">Failed to load styles</p>';
+    }
+}
+
+document.getElementById('petTypeSelect')?.addEventListener('change', loadStyles);
+
+function loadAddons() {
+    const grid = document.getElementById('addonsCheckboxGrid');
+    const selectedList = document.getElementById('selectedAddonsList');
+    
+    if (!selectedService.addons || selectedService.addons.length === 0) {
+        grid.innerHTML = '<p class="info-text">No add-ons available for this service</p>';
+        return;
+    }
+
+    selectedAddons = [];
+    
+    grid.innerHTML = selectedService.addons.map((addon) => `
+        <div class="addon-checkbox-item">
+            <input type="checkbox" id="addon_${addon._id}" value="${addon._id}" class="addon-checkbox" data-addon='${JSON.stringify(addon)}'>
+            <label for="addon_${addon._id}" class="addon-checkbox-label">
+                <div class="addon-checkbox-content">
+                    <i class="fas fa-plus-circle" style="color: #10b981; font-size: 24px;"></i>
+                    <div>
+                        <strong>${addon.name}</strong>
+                        <div style="color: #10b981; font-weight: 600;">+₱${addon.price}</div>
+                        ${addon.description ? `<small style="color: #6b7280; display: block; margin-top: 4px;">${addon.description}</small>` : ''}
+                    </div>
+                </div>
+            </label>
+        </div>
+    `).join('');
+
+    document.querySelectorAll('.addon-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', updateSelectedAddons);
+    });
+
+    selectedList.innerHTML = '';
+}
+
+function updateSelectedAddons() {
+    selectedAddons = [];
+    const selectedList = document.getElementById('selectedAddonsList');
+    selectedList.innerHTML = '';
+    
+    document.querySelectorAll('.addon-checkbox:checked').forEach(checkbox => {
+        const addon = JSON.parse(checkbox.getAttribute('data-addon'));
+        selectedAddons.push(addon);
+        
+        selectedList.innerHTML += `
+            <div class="addon-badge">
+                <i class="fas fa-check-circle"></i>
+                <span>${addon.name} (+₱${addon.price})</span>
+            </div>
+        `;
+    });
+
+    if (selectedAddons.length > 0) {
+        const total = selectedAddons.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
+        selectedList.innerHTML += `
+            <div style="margin-top: 10px; padding: 10px; background: #f0fdf4; border-radius: 8px; text-align: center;">
+                <strong>Add-ons Total: ₱${total}</strong>
+            </div>
+        `;
+    }
+}
+
+async function loadPets() {
+    try {
+        const response = await fetch('http://localhost:3001/api/pets', {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('furcare_token')}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (!response.ok) throw new Error('Failed to load pets');
+        const result = await response.json();
+        
+        if (!result.success) throw new Error(result.message);
+        
+        allPets = result.pets || [];
+        const select = document.getElementById('petSelect');
+        
+        if (allPets.length === 0) {
+            select.innerHTML = '<option value="">-- No pets found --</option><option value="new">+ Add New Pet</option>';
+        } else {
+            select.innerHTML = '<option value="">-- Select Your Pet --</option>' +
+                allPets.map(pet => `<option value="${pet._id}">${pet.name} (${pet.type} - ${pet.breed})</option>`).join('') +
+                '<option value="new">+ Add New Pet</option>';
+        }
+    } catch (error) {
+        document.getElementById('petSelect').innerHTML = '<option value="">Error loading pets</option>';
+    }
+}
+
+async function loadStaff() {
+    try {
+        if (!api) {
+            if (!initializeAPI()) {
+                throw new Error('API service not loaded');
+            }
+        }
+        
+        const response = await api.getStaff();
+        
+        if (!response.success || !response.data) {
+            throw new Error('No staff data returned');
+        }
+        
+        allStaff = response.data.filter(s => s.isActive && s.role === 'groomer');
+        const select = document.getElementById('groomerSelect');
+        
+        if (allStaff.length === 0) {
+            select.innerHTML = '<option value="">-- No groomers available --</option>';
+            showMessage('No groomers found. Please contact admin.', 'warning');
+        } else {
+            select.innerHTML = '<option value="">-- Select Groomer --</option>' +
+                allStaff.map(staff => `<option value="${staff._id}">${staff.firstName} ${staff.lastName}</option>`).join('');
+        }
+    } catch (error) {
+        document.getElementById('groomerSelect').innerHTML = '<option value="">Error loading groomers</option>';
+        showMessage('Failed to load groomers', 'error');
+    }
+}
+
+document.getElementById('petSelect').addEventListener('change', function() {
+    if (this.value === 'new') {
+        window.location.href = 'pets.html?action=add';
+    } else {
+        selectedPet = allPets.find(p => p._id === this.value);
+    }
+});
+
+document.getElementById('groomerSelect').addEventListener('change', async function() {
+    if (!this.value) {
+        document.getElementById('appointmentDate').innerHTML = '<option value="">-- Select groomer first --</option>';
+        return;
+    }
+    
+    if (!selectedService) {
+        showMessage('Please select a service first', 'warning');
+        return;
+    }
+    
+    selectedGroomer = allStaff.find(s => s._id === this.value);
+    const serviceType = getServiceType(selectedService);
+    
+    if (serviceType === 'regular') {
+        await loadAvailableDates(this.value);
+    }
+});
+
+document.getElementById('appointmentDate').addEventListener('change', async function() {
+    selectedDate = this.value;
+    
+    if (!selectedDate || !selectedService) {
+        return;
+    }
+    
+    const serviceType = getServiceType(selectedService);
+    
+    if (serviceType === 'boarding') {
+        const timeSlotsGroup = document.querySelector('#timeSlots').closest('.form-group');
+        if (timeSlotsGroup) {
+            timeSlotsGroup.style.display = 'none';
+        }
+        updateBoardingPreview();
+    } else {
+        const timeSlotsGroup = document.querySelector('#timeSlots').closest('.form-group');
+        if (timeSlotsGroup) {
+            timeSlotsGroup.style.display = 'block';
+        }
+        
+        if (!selectedGroomer) {
+            showMessage('Please select a groomer first', 'warning');
+            return;
+        }
+        await loadAvailableSlots();
+    }
+});
+
+async function loadAvailableDates(staffId) {
+  try {
+    const select = document.getElementById('appointmentDate');
+    select.innerHTML = '<option value="">Loading...</option>';
+    
+    if (!selectedService || !selectedService._id) {
+      select.innerHTML = '<option value="">-- Select service first --</option>';
+      showMessage('Please select a service first', 'warning');
+      return;
+    }
+    
+    const serviceType = getServiceType(selectedService);
+    if (serviceType !== 'regular') {
+      return;
+    }
+    
+    const phNow = getPhilippineTime();
+    const today = new Date(phNow);
+    today.setHours(0, 0, 0, 0);
+    
+    const endDate = new Date(today);
+    endDate.setDate(today.getDate() + 30);
+    
+    const startDateStr = formatPhilippineDate(today);
+    const endDateStr = formatPhilippineDate(endDate);
+    
+    const response = await fetch(
+      `http://localhost:3001/api/slots/availability-range?startDate=${startDateStr}&endDate=${endDateStr}&service=${selectedService._id}&staff=${staffId}`,
+      {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('furcare_token')}`,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+    
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.message || 'Failed to fetch availability');
+    }
+    
+    const result = await response.json();
+    
+    if (!result.success || !result.data) {
+      select.innerHTML = '<option value="">-- No dates available --</option>';
+      showMessage('Unable to load available dates', 'error');
+      return;
+    }
+    
+    const availabilityMap = result.data;
+    const allDatesWithStatus = [];
+    
+    // Generate 30 days
+    for (let i = 0; i < 30; i++) {
+      const date = new Date(today);
+      date.setDate(today.getDate() + i);
+      const dateStr = formatPhilippineDate(date);
+      
+      const dayData = availabilityMap[dateStr];
+      
+      const dateDisplay = date.toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+      
+      let status = 'available';
+      let label = dateDisplay;
+      let disabled = false;
+      let availableSlots = 0;
+      
+      if (!dayData) {
+        status = 'no-data';
+        label += ' (No Data)';
+        disabled = true;
+      } else if (dayData.isClosed) {
+        status = 'closed';
+        
+        if (dayData.isHoliday && dayData.holidayName) {
+          label += ` (${dayData.holidayName})`;
+        } else {
+          label += ' (Closed)';
+        }
+        disabled = true;
+      } else {
+        const serviceName = selectedService.serviceName;
+        const serviceSlots = dayData.services[serviceName] || [];
+        
+        const staffSlots = serviceSlots.filter(slot => 
+          slot.staff && 
+          slot.staff._id === staffId && 
+          !slot.isBooked && 
+          slot.isAvailable
+        );
+        
+        availableSlots = staffSlots.length;
+        
+        if (availableSlots === 0) {
+          status = 'fully-booked';
+          label += ' (Fully Booked)';
+          disabled = true;
+        } else {
+          status = 'available';
+          label += ` (${availableSlots} slot${availableSlots === 1 ? '' : 's'})`;
+          disabled = false;
+        }
+      }
+      
+      allDatesWithStatus.push({
+        date: dateStr,
+        label: label,
+        status: status,
+        disabled: disabled,
+        availableSlots: availableSlots
+      });
+    }
+    
+    // Build dropdown HTML
+    let html = '<option value="">-- Select Date --</option>';
+    
+    allDatesWithStatus.forEach(info => {
+      const disabledAttr = info.disabled ? 'disabled' : '';
+      const style = info.disabled ? 'color: #9ca3af; font-style: italic;' : 'color: #000000;'; // Black for available, gray italic for disabled
+      
+      html += `<option value="${info.date}" ${disabledAttr} style="${style}">${info.label}</option>`;
+    });
+    
+    select.innerHTML = html;
+    
+  } catch (error) {
+    document.getElementById('appointmentDate').innerHTML = '<option value="">Error loading dates</option>';
+    showMessage('Failed to load available dates: ' + error.message, 'error');
+  }
+}
+
+async function loadAvailableSlots() {
+    const slotsDiv = document.getElementById('timeSlots');
+    const loading = document.getElementById('slotsLoading');
+    
+    loading.style.display = 'block';
+    slotsDiv.innerHTML = '';
+
+    try {
+        const response = await fetch(
+            `http://localhost:3001/api/slots/available?date=${selectedDate}&serviceId=${selectedService._id}`,
+            {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('furcare_token')}`,
+                    'Content-Type': 'application/json'
+                }
+            }
+        );
+        
+        loading.style.display = 'none';
+
+        if (!response.ok) {
+            throw new Error('Failed to load slots');
+        }
+
+        const result = await response.json();
+        
+        if (result.message && result.slots.length === 0) {
+            slotsDiv.innerHTML = `<p class="info-text">${result.message}</p>`;
+            if (result.reason) {
+                slotsDiv.innerHTML += `<p class="info-text" style="color: #6b7280; font-size: 14px;">${result.reason}</p>`;
+            }
+            return;
+        }
+
+        let staffSlots = result.slots.filter(slot => 
+            slot.staff && 
+            slot.staff._id === selectedGroomer._id && 
+            !slot.shouldHide
+        );
+        
+        const phNow = getPhilippineTime();
+        const todayStr = formatPhilippineDate(phNow);
+        const currentHour = phNow.getHours();
+        const currentMinute = phNow.getMinutes();
+        const currentTimeInMinutes = (currentHour * 60) + currentMinute;
+        
+        if (selectedDate === todayStr) {
+            staffSlots = staffSlots.filter(slot => {
+                const [startTime] = slot.timeSlot.split('-');
+                const [slotHour, slotMinute] = startTime.split(':').map(Number);
+                const slotTimeInMinutes = (slotHour * 60) + slotMinute;
+                return slotTimeInMinutes > currentTimeInMinutes;
+            });
+        }
+        
+        if (staffSlots.length === 0) {
+            slotsDiv.innerHTML = '<p class="info-text">No slots for this groomer on this date.</p>';
+            return;
+        }
+
+        staffSlots.sort((a, b) => {
+            const [aStart] = a.timeSlot.split('-');
+            const [bStart] = b.timeSlot.split('-');
+            return aStart.localeCompare(bStart);
+        });
+
+        slotsDiv.innerHTML = staffSlots.map(slot => {
+            const [startTime, endTime] = slot.timeSlot.split('-');
+            const displayTime = formatTimeDisplay(startTime);
+            const isBooked = slot.isBooked || !slot.isAvailable;
+            
+            const slotClass = isBooked 
+                ? 'time-slot disabled booked' 
+                : 'time-slot available';
+            
+            const statusLabel = isBooked 
+                ? '<span class="slot-status booked-label">Booked</span>' 
+                : '<span class="slot-status available-label">Available</span>';
+            
+            return `
+                <div class="${slotClass}" 
+                    data-slot-id="${slot._id}" 
+                    data-start="${startTime}" 
+                    data-end="${endTime}"
+                    data-is-booked="${isBooked}"
+                    ${isBooked ? 'title="This slot is already booked"' : 'title="Click to select this slot"'}>
+                    <span class="slot-time">${displayTime}</span>
+                    ${statusLabel}
+                </div>
+            `;
+        }).join('');
+
+        document.querySelectorAll('.time-slot.available').forEach(slotEl => {
+            slotEl.addEventListener('click', function() {
+                document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+                this.classList.add('selected');
+                
+                selectedTimeSlot = {
+                    slotId: this.dataset.slotId,
+                    startTime: this.dataset.start,
+                    endTime: this.dataset.end,
+                    displayTime: formatTimeDisplay(this.dataset.start)
+                };
+            });
+        });
+
+        const bookedCount = staffSlots.filter(s => s.isBooked || !s.isAvailable).length;
+        const availableCount = staffSlots.length - bookedCount;
+        
+        slotsDiv.insertAdjacentHTML('beforeend', `
+            <div class="slots-summary" style="text-align: center; margin-top: 15px; padding: 12px; background: #f0fdf4; border-radius: 8px; border: 1px solid #bbf7d0;">
+                <small style="color: #059669; font-weight: 500;">
+                    <i class="fas fa-info-circle"></i> 
+                    <span style="color: #10b981; font-weight: 600;">${availableCount}</span> available
+                    &nbsp;•&nbsp;
+                    <span style="color: #ef4444; font-weight: 600;">${bookedCount}</span> booked
+                </small>
+            </div>
+        `);
+
+    } catch (error) {
+        loading.style.display = 'none';
+        slotsDiv.innerHTML = '<p class="error">Failed to load time slots</p>';
+        showMessage('Error loading available times', 'error');
+    }
+}
+
+async function loadBoardingDates(selectedRoomId = null) {
+    try {
+        if (bookingCompleted) {
+            return;
+        }
+
+        
+        if (!selectedRoomId) {
+            const startSelect = document.getElementById('appointmentDate');
+            const endSelect = document.getElementById('appointmentEndDate');
+            
+            startSelect.innerHTML = '<option value="">-- Please select a room first --</option>';
+            endSelect.innerHTML = '<option value="">-- Please select a room first --</option>';
+            
+            return;
+        }
+
+        const startSelect = document.getElementById('appointmentDate');
+        const endSelect = document.getElementById('appointmentEndDate');
+        const endDateGroup = document.getElementById('checkoutDateGroup');
+        
+        endDateGroup.style.display = 'block';
+        
+        startSelect.innerHTML = '<option value="">Loading...</option>';
+        endSelect.innerHTML = '<option value="">Loading...</option>';
+        
+        const phNow = getPhilippineTime();
+        const today = new Date(phNow);
+        today.setHours(0, 0, 0, 0);
+        
+        const dates = [];
+        for (let i = 0; i < 60; i++) {
+            const checkDate = new Date(today);
+            checkDate.setDate(today.getDate() + i);
+            dates.push({
+                date: formatPhilippineDate(checkDate),
+                dateObj: new Date(checkDate)
+            });
+        }
+        
+        const allDates = dates.map(d => d.date);
+        const startDate = allDates[0];
+        const endDate = allDates[allDates.length - 1];
+        
+        
+        const cacheBuster = Date.now();
+        const response = await fetch(
+            `http://localhost:3001/api/boarding/rooms/availability-range?startDate=${startDate}&endDate=${endDate}&cb=${cacheBuster}`,
+            {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('furcare_token')}`,
+                    'Content-Type': 'application/json',
+                    'Cache-Control': 'no-cache, no-store, must-revalidate'
+                }
+            }
+        );
+        
+        if (!response.ok) {
+            throw new Error('Failed to load availability');
+        }
+        
+        const result = await response.json();
+        
+        if (!result.success || !result.data) {
+            throw new Error('Invalid response');
+        }
+        
+        const availabilityData = result.data;
+        
+        const allDatesWithStatus = [];
+        
+        dates.forEach(({ date, dateObj }) => {
+            const dayData = availabilityData[date];
+            
+            const dayDisplay = dateObj.toLocaleDateString('en-US', {
+                weekday: 'long',
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+            
+            let status = 'available';
+            let label = dayDisplay;
+            let disabled = false;
+            let availableSlots = 0;
+            
+            if (!dayData) {
+                status = 'no-data';
+                label += ' (No Data)';
+                disabled = true;
+            } else if (dayData.isClosed) {
+                status = 'closed';
+                
+                if (dayData.isHoliday && dayData.holidayName) {
+                    label += ` (${dayData.holidayName})`;
+                } else {
+                    label += ' (Closed)';
+                }
+                disabled = true;
+            } else {
+                const roomData = dayData.rooms ? dayData.rooms[selectedRoomId] : null;
+                
+                if (!roomData) {
+                    status = 'no-room-data';
+                    label += ' (No Data)';
+                    disabled = true;
+                } else {
+                    availableSlots = roomData.availableSlots || 0;
+                    
+                    if (availableSlots === 0) {
+                        status = 'fully-booked';
+                        label += ' (Fully Booked)';
+                        disabled = true;
+                    } else {
+                        status = 'available';
+                        
+                        if (availableSlots === 1) {
+                            label += ' (1 slot)';
+                        } else {
+                            label += ` (${availableSlots} slots)`;
+                        }
+                        disabled = false;
+                    }
+                }
+            }
+            
+            allDatesWithStatus.push({
+                date: date,
+                dateObj: dateObj,
+                label: label,
+                status: status,
+                disabled: disabled,
+                availableSlots: availableSlots
+            });
+        });
+        
+       
+        
+        let startHtml = '<option value="">-- Select Check-in Date --</option>';
+        let endHtml = '<option value="">-- Select Check-out Date --</option>';
+        
+        allDatesWithStatus.forEach(info => {
+            const disabledAttr = info.disabled ? 'disabled' : '';
+            const style = info.disabled ? 'color: #9ca3af; font-style: italic;' : '';
+            
+            startHtml += `<option value="${info.date}" ${disabledAttr} style="${style}" data-slots="${info.availableSlots}" data-status="${info.status}">${info.label}</option>`;
+            endHtml += `<option value="${info.date}" ${disabledAttr} style="${style}" data-slots="${info.availableSlots}" data-status="${info.status}">${info.label}</option>`;
+        });
+        
+        startSelect.innerHTML = startHtml;
+        endSelect.innerHTML = endHtml;
+        
+        
+    } catch (error) {
+        document.getElementById('appointmentDate').innerHTML = '<option value="">Error loading dates</option>';
+        document.getElementById('appointmentEndDate').innerHTML = '<option value="">Error loading dates</option>';
+        showMessage('Failed to load available dates: ' + error.message, 'error');
+    }
+}
+
+document.getElementById('appointmentEndDate')?.addEventListener('change', async function() {
+    const startDate = document.getElementById('appointmentDate').value;
+    const endDate = this.value;
+    
+    
+    if (!startDate || !endDate || !selectedService) {
+        return;
+    }
+    
+    const serviceType = getServiceType(selectedService);
+    if (serviceType !== 'boarding') {
+        return;
+    }
+    
+    if (new Date(endDate) < new Date(startDate)) {
+        showMessage('Check-out date must be after check-in date', 'error');
+        this.value = '';
+        return;
+    }
+    
+    const roomRadio = document.querySelector('input[name="roomSelection"]:checked');
+    if (!roomRadio) {
+        showMessage('Please select a room first', 'warning');
+        return;
+    }
+    
+    const roomData = JSON.parse(roomRadio.getAttribute('data-room'));
+    const roomId = roomData._id;
+    
+    try {
+        
+        const response = await fetch(
+            `http://localhost:3001/api/boarding/rooms/availability-range?startDate=${startDate}&endDate=${endDate}&cb=${Date.now()}`,
+            {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('furcare_token')}`,
+                    'Content-Type': 'application/json',
+                    'Cache-Control': 'no-cache'
+                }
+            }
+        );
+        
+        if (!response.ok) {
+            throw new Error('Failed to check availability');
+        }
+        
+        const result = await response.json();
+        
+        if (!result.success || !result.data) {
+            throw new Error('Invalid response from server');
+        }
+        
+        const availabilityData = result.data;
+        let isFullyAvailable = true;
+        let unavailableDate = null;
+        let unavailableReason = '';
+        
+        let currentDate = new Date(startDate);
+        const endDateObj = new Date(endDate);
+        
+        while (currentDate < endDateObj) { 
+            const dateStr = currentDate.toISOString().split('T')[0];
+            const dayData = availabilityData[dateStr];
+            
+            if (!dayData) {
+                isFullyAvailable = false;
+                unavailableDate = dateStr;
+                unavailableReason = 'No availability data';
+                break;
+            }
+            
+            if (dayData.isClosed) {
+                isFullyAvailable = false;
+                unavailableDate = dateStr;
+                unavailableReason = dayData.closureReason || 'Closed';
+                break;
+            }
+            
+            const roomData = dayData.rooms ? dayData.rooms[roomId] : null;
+            
+            if (!roomData || roomData.availableSlots === 0) {
+                isFullyAvailable = false;
+                unavailableDate = dateStr;
+                unavailableReason = 'Room fully booked';
+                break;
+            }
+            
+            currentDate.setDate(currentDate.getDate() + 1);
+        }
+        
+        if (!isFullyAvailable) {
+            const dateObj = new Date(unavailableDate);
+            const formattedDate = dateObj.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric',
+                year: 'numeric'
+            });
+            
+            showMessage(`❌ ${unavailableReason} on ${formattedDate}. Please select different dates.`, 'error', 5000);
+            this.value = '';
+            document.getElementById('boardingStayPreview').style.display = 'none';
+            return;
+        }
+        
+        updateBoardingPreview();
+        
+    } catch (error) {
+        showMessage('Error checking availability: ' + error.message, 'error');
+        this.value = '';
+        document.getElementById('boardingStayPreview').style.display = 'none';
+    }
+});
+
+function updateBoardingPreview() {
+    const startDate = document.getElementById('appointmentDate').value;
+    const endDate = document.getElementById('appointmentEndDate').value;
+    const preview = document.getElementById('boardingStayPreview');
+    
+    if (!startDate) {
+        preview.style.display = 'none';
+        return;
+    }
+    
+    const BASE_PRICE = window.boardingBasePrice || 450;
+    
+    let roomPrice = BASE_PRICE;
+    const roomDropdown = document.getElementById('roomUpgradeDropdown');
+    if (roomDropdown && roomDropdown.value) {
+        try {
+            const selectedOption = roomDropdown.options[roomDropdown.selectedIndex];
+            const addonData = selectedOption.getAttribute('data-addon');
+            if (addonData) {
+                const roomUpgrade = JSON.parse(addonData);
+                roomPrice = roomUpgrade.price;
+            }
+        } catch (e) {
+        }
+    }
+    
+    const serviceAddons = [];
+    document.querySelectorAll('.additional-service-checkbox:checked').forEach(checkbox => {
+        try {
+            const addon = JSON.parse(checkbox.getAttribute('data-addon'));
+            serviceAddons.push(addon);
+        } catch (e) {}
+    });
+    const servicesTotal = serviceAddons.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
+    
+    const start = new Date(startDate);
+    const end = endDate ? new Date(endDate) : new Date(startDate);
+    const nights = Math.max(1, Math.ceil((end - start) / (1000 * 60 * 60 * 24)));
+    
+    const pricePerNight = roomPrice + servicesTotal;
+    const totalCost = pricePerNight * nights;
+    
+    preview.style.display = 'block';
+    document.getElementById('stayDurationText').textContent = `${nights} ${nights === 1 ? 'Night' : 'Nights'} Stay`;
+    
+    const startFormatted = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const endFormatted = end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    document.getElementById('stayDatesText').textContent = `${startFormatted} to ${endFormatted}`;
+    
+    document.getElementById('roomPricePerNight').textContent = `₱${pricePerNight}`;
+    document.getElementById('totalBoardingCost').textContent = `₱${totalCost}`;
+    
+    selectedTimeSlot = {
+        slotId: null,
+        startTime: '00:00',
+        endTime: '23:59',
+        displayTime: `${nights} Night(s) Stay`,
+        isBoarding: true,
+        nights: nights,
+        startDate: startDate,
+        endDate: endDate || startDate
+    };
+}
+
+async function loadPaymentMethods() {
+    try {
+        
+        const response = await fetch('http://localhost:3001/api/payment-settings');
+        const result = await response.json();
+        
+        if (!result.success) {
+            throw new Error('Failed to load payment settings');
+        }
+        
+        const paymentSettings = result.data;
+        const grid = document.getElementById('paymentMethodsGrid');
+        const paymentLabel = document.getElementById('paymentLabel');
+        const paymentNote = document.getElementById('paymentNote');
+        const boardingNotice = document.getElementById('boardingPaymentNotice');
+        
+        let html = '';
+        let enabledCount = 0;
+
+        const paymentOptions = [
+            { 
+                key: 'card', 
+                value: 'card', 
+                icon: '💳', 
+                title: 'Credit/Debit Card', 
+                desc: 'Bank transfer or card payment',
+                gradient: 'linear-gradient(135deg, #007DFF, #0055FF)' 
+            },
+            { 
+                key: 'gcash', 
+                value: 'gcash', 
+                icon: '📱', 
+                title: 'GCash', 
+                desc: 'Mobile wallet payment',
+                gradient: 'linear-gradient(135deg, #007DFF, #0062E3)' 
+            },
+            { 
+                key: 'paymaya', 
+                value: 'paymaya', 
+                icon: '💰', 
+                title: 'PayMaya', 
+                desc: 'Digital payment solution',
+                gradient: 'linear-gradient(135deg, #00D632, #00B528)' 
+            },
+            { 
+                key: 'palawan', 
+                value: 'palawan', 
+                icon: '🏪', 
+                title: 'Palawan Express', 
+                desc: 'Over-the-counter payment',
+                gradient: 'linear-gradient(135deg, #FF6B00, #E65100)' 
+            },
+            { 
+                key: 'cash', 
+                value: 'cash', 
+                icon: '💵', 
+                title: 'Cash Payment', 
+                desc: 'Pay at the shop',
+                gradient: 'linear-gradient(135deg, #10b981, #059669)' 
+            }
+        ];
+
+        const serviceType = selectedService ? getServiceType(selectedService) : null;
+        const isBoarding = serviceType === 'boarding';
+        
+
+        if (boardingNotice) {
+            boardingNotice.style.display = isBoarding ? 'block' : 'none';
+        }
+
+        if (isBoarding) {
+            if (paymentLabel) {
+                paymentLabel.innerHTML = '💳 Payment Method * <span style="color: #f59e0b; font-weight: 700; margin-left: 8px;">(Pre-payment Required)</span>';
+            }
+            if (paymentNote) {
+                paymentNote.innerHTML = '<i class="fas fa-exclamation-triangle" style="color: #f59e0b;"></i> <strong style="color: #f59e0b;">IMPORTANT:</strong> Full payment must be completed <strong>before check-in date</strong> to confirm your booking.';
+                paymentNote.style.background = 'linear-gradient(135deg, #fef3c7, #fde68a)';
+                paymentNote.style.color = '#78350f';
+                paymentNote.style.padding = '12px 16px';
+                paymentNote.style.borderLeft = '4px solid #f59e0b';
+                paymentNote.style.fontWeight = '600';
+            }
+        } else {
+            if (paymentLabel) {
+                paymentLabel.innerHTML = 'Payment Method * <span style="color: #10b981; font-weight: 600; margin-left: 8px;">(Pay after service)</span>';
+            }
+            if (paymentNote) {
+                paymentNote.innerHTML = '<i class="fas fa-info-circle"></i> Payment will be collected <strong>after your appointment is completed</strong>.';
+                paymentNote.style.background = '';
+                paymentNote.style.color = '';
+                paymentNote.style.padding = '';
+                paymentNote.style.borderLeft = '';
+                paymentNote.style.fontWeight = '';
+            }
+        }
+
+        paymentOptions.forEach(option => {
+            const isEnabled = paymentSettings[option.key]?.enabled === true || paymentSettings[option.key] === true;
+            
+            if (isEnabled) {
+                enabledCount++;
+                html += `
+                    <div class="payment-option" onclick="selectPayment('${option.value}')">
+                        <input type="radio" name="payment" value="${option.value}" id="payment${option.value.charAt(0).toUpperCase() + option.value.slice(1)}">
+                        <div class="payment-icon" style="background: ${option.gradient};">${option.icon}</div>
+                        <div class="payment-info">
+                            <h4>${option.title}</h4>
+                            <p>${option.desc}</p>
+                        </div>
+                    </div>
+                `;
+            }
+        });
+
+        if (enabledCount === 0) {
+            grid.innerHTML = `
+                <div style="text-align: center; padding: 40px; background: #fef2f2; border-radius: 12px; border: 2px dashed #ef4444;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: #ef4444; margin-bottom: 15px;"></i>
+                    <p style="color: #ef4444; font-weight: 600;">⚠️ No payment methods available</p>
+                    <p style="color: #6b7280; font-size: 14px; margin-top: 10px;">Please contact the administrator to enable payment methods.</p>
+                </div>
+            `;
+        } else {
+            grid.innerHTML = html;
+        }
+        
+    } catch (error) {
+        const grid = document.getElementById('paymentMethodsGrid');
+        if (grid) {
+            grid.innerHTML = `
+                <div style="text-align: center; padding: 30px; background: #fef2f2; border-radius: 12px;">
+                    <i class="fas fa-exclamation-circle" style="font-size: 36px; color: #ef4444; margin-bottom: 10px;"></i>
+                    <p style="color: #ef4444; font-weight: 600;">Failed to load payment methods</p>
+                    <p style="color: #6b7280; font-size: 13px; margin-top: 8px;">Please refresh the page and try again.</p>
+                </div>
+            `;
+        }
+        showMessage('Failed to load payment methods', 'error');
+    }
+}
+
+function selectPayment(method) {
+    selectedPaymentMethod = method;
+    
+    
+    document.querySelectorAll('.payment-option').forEach(opt => {
+        opt.classList.remove('selected');
+    });
+    
+    const selectedInput = document.querySelector(`#payment${method.charAt(0).toUpperCase() + method.slice(1)}`);
+    if (selectedInput) {
+        selectedInput.checked = true;
+        selectedInput.closest('.payment-option').classList.add('selected');
+    }
+    
+    const paymentNames = {
+        'card': 'Credit/Debit Card',
+        'gcash': 'GCash',
+        'paymaya': 'PayMaya',
+        'palawan': 'Palawan Express',
+        'cash': 'Cash Payment'
+    };
+    
+    const serviceType = selectedService ? getServiceType(selectedService) : null;
+    const isBoarding = serviceType === 'boarding';
+    
+    if (isBoarding) {
+        showMessage(`💳 ${paymentNames[method]} selected. Payment required before check-in.`, 'info', 3000);
+    } else {
+        showMessage(`✅ ${paymentNames[method]} selected. Pay after service completion.`, 'success', 2000);
+    }
+}
+
+
+function calculateTotal() {
+  let total = 0;
+  const items = [];
+  
+  if (bookingData.service) {
+    const service = services.find(s => s._id === bookingData.service);
+    if (service) {
+      total += service.basePrice;
+      items.push({
+        icon: '✂️',
+        name: service.serviceName,
+        desc: 'Base Service',
+        price: service.basePrice
+      });
+    }
+  }
+  
+  if (bookingData.isBoarding && bookingData.room) {
+    const room = boardingRooms.find(r => r._id === bookingData.room);
+    if (room && bookingData.boardingDuration) {
+      const roomCost = room.pricePerNight * bookingData.boardingDuration;
+      total += roomCost;
+      items.push({
+        icon: '🏠',
+        name: room.roomType,
+        desc: `${bookingData.boardingDuration} night(s)`,
+        price: roomCost
+      });
+    }
+  }
+  
+  if (bookingData.roomUpgrade) {
+    const upgrade = roomUpgrades.find(u => u._id === bookingData.roomUpgrade);
+    if (upgrade && bookingData.boardingDuration) {
+      const upgradeCost = upgrade.additionalCost * bookingData.boardingDuration;
+      total += upgradeCost;
+      items.push({
+        icon: '⬆️',
+        name: upgrade.upgradeName,
+        desc: `${bookingData.boardingDuration} night(s)`,
+        price: upgradeCost
+      });
+    }
+  }
+  
+  if (bookingData.style) {
+    const style = groomingStyles.find(s => s._id === bookingData.style);
+    if (style && style.additionalCost > 0) {
+      total += style.additionalCost;
+      items.push({
+        icon: '✨',
+        name: style.styleName,
+        desc: 'Grooming Style',
+        price: style.additionalCost
+      });
+    }
+  }
+  
+  if (bookingData.addons && bookingData.addons.length > 0) {
+    bookingData.addons.forEach(addonId => {
+      const addon = addOns.find(a => a._id === addonId);
+      if (addon) {
+        total += addon.price;
+        items.push({
+          icon: '🎁',
+          name: addon.addonName,
+          desc: 'Add-on Service',
+          price: addon.price
+        });
+      }
+    });
+  }
+  
+  if (bookingData.additionalServices && bookingData.additionalServices.length > 0) {
+    bookingData.additionalServices.forEach(serviceId => {
+      const service = additionalServices.find(s => s._id === serviceId);
+      if (service) {
+        total += service.price;
+        items.push({
+          icon: '➕',
+          name: service.serviceName,
+          desc: 'Additional Service',
+          price: service.price
+        });
+      }
+    });
+  }
+  
+  return { total, items };
+}
+
+function updateSummary() {
+    const serviceType = getServiceType(selectedService);
+    
+    document.getElementById('summaryService').textContent = selectedService.serviceName;
+    document.getElementById('summaryPet').textContent = `${selectedPet.name} (${selectedPet.type})`;
+    
+    if (serviceType === 'boarding') {
+        document.getElementById('summaryGroomer').textContent = 'N/A (Boarding Service)';
+    } else {
+        document.getElementById('summaryGroomer').textContent = `${selectedGroomer.firstName} ${selectedGroomer.lastName}`;
+    }
+    
+    let total = 0;
+
+    if (serviceType === 'boarding' && selectedTimeSlot?.isBoarding) {
+        const nights = selectedTimeSlot.nights || 1;
+        
+        const roomAddon = selectedAddons.find(a => 
+            a.name.toLowerCase().includes('room') || 
+            a.name.toLowerCase().includes('suite')
+        );
+        
+        const serviceAddons = selectedAddons.filter(a => 
+            !a.name.toLowerCase().includes('room') &&
+            !a.name.toLowerCase().includes('suite')
+        );
+        
+        const roomPrice = roomAddon ? roomAddon.price : 0;
+        const servicesTotal = serviceAddons.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
+        
+        const pricePerNight = roomPrice + servicesTotal;
+        total = pricePerNight * nights;
+        
+        document.getElementById('summaryStyleRow').style.display = 'flex';
+        document.getElementById('summaryStyle').textContent = 
+            `${roomAddon ? roomAddon.name : 'No room'} (₱${roomPrice}/night) × ${nights} ${nights === 1 ? 'night' : 'nights'}`;
+        
+        if (serviceAddons.length > 0) {
+            document.getElementById('summaryAddonsRow').style.display = 'flex';
+            document.getElementById('summaryAddons').textContent = 
+                serviceAddons.map(a => `${a.name} (₱${a.price}/night)`).join(', ');
+        } else {
+            document.getElementById('summaryAddonsRow').style.display = 'none';
+        }
+        
+        const startDate = new Date(selectedTimeSlot.startDate);
+        const endDate = new Date(selectedTimeSlot.endDate);
+        document.getElementById('summaryDate').textContent = 
+            `${startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+        document.getElementById('summaryTime').textContent = `${nights} ${nights === 1 ? 'Night' : 'Nights'} Stay`;
+        
+    } else {
+        let basePrice = 0;
+        if (selectedPet.type === 'dog' || selectedPet.type === 'Dog') {
+            basePrice = Number(selectedService.dogPrice) || 0;
+        } else if (selectedPet.type === 'cat' || selectedPet.type === 'Cat') {
+            basePrice = Number(selectedService.catPrice) || Number(selectedService.dogPrice) || 0;
+        }
+        
+        total = basePrice;
+
+        if (selectedStyle) {
+            const stylePrice = Number(selectedStyle.price) || 0;
+            total += stylePrice;
+            document.getElementById('summaryStyleRow').style.display = 'flex';
+            document.getElementById('summaryStyle').textContent = `${selectedStyle.name} (+₱${stylePrice})`;
+        } else {
+            document.getElementById('summaryStyleRow').style.display = 'none';
+        }
+
+        if (selectedAddons.length > 0) {
+            document.getElementById('summaryAddonsRow').style.display = 'flex';
+            document.getElementById('summaryAddons').textContent = 
+                selectedAddons.map(a => `${a.name} (+₱${a.price})`).join(', ');
+            
+            selectedAddons.forEach(addon => {
+                total += Number(addon.price) || 0;
+            });
+        } else {
+            document.getElementById('summaryAddonsRow').style.display = 'none';
+        }
+        
+        const dateObj = new Date(selectedDate);
+        document.getElementById('summaryDate').textContent = dateObj.toLocaleDateString('en-US', {
+            weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+        });
+        document.getElementById('summaryTime').textContent = selectedTimeSlot.displayTime;
+    }
+
+    document.getElementById('summaryTotal').textContent = '₱' + total.toLocaleString();
+    loadPaymentMethods();
+}
+
+function changeStep(direction) {
+    const steps = document.querySelectorAll('.form-step');
+    const progressSteps = document.querySelectorAll('.progress-step');
+    
+    if (direction === 1 && !validateStep(currentStep)) {
+        return;
+    }
+
+    if (steps[currentStep - 1]) {
+        steps[currentStep - 1].classList.remove('active');
+    }
+    if (progressSteps[currentStep - 1]) {
+        progressSteps[currentStep - 1].classList.remove('active');
+        if (direction === 1) {
+            progressSteps[currentStep - 1].classList.add('completed');
+        }
+    }
+
+    currentStep += direction;
+    
+    if (currentStep < 1) {
+        currentStep = 1;
+    }
+    
+    if (currentStep > 4) {
+        submitBooking();
+        return;
+    }
+
+    if (steps[currentStep - 1]) {
+        steps[currentStep - 1].classList.add('active');
+    }
+    if (progressSteps[currentStep - 1]) {
+        progressSteps[currentStep - 1].classList.add('active');
+    }
+    
+    if (currentStep === 4) {
+        updateSummary();
+    }
+    
+    updateButtons();
+    
+    if (currentStep === 2 && selectedService) {
+        const serviceType = getServiceType(selectedService);
+        if (serviceType === 'boarding') {
+            const groomerGroup = document.getElementById('groomerSelect').closest('.form-group');
+            if (groomerGroup) groomerGroup.style.display = 'none';
+        } else {
+            const groomerGroup = document.getElementById('groomerSelect').closest('.form-group');
+            if (groomerGroup) groomerGroup.style.display = 'block';
+        }
+    }
+    
+if (currentStep === 3 && selectedService) {
+    const serviceType = getServiceType(selectedService);
+    if (serviceType === 'boarding') {
+        let roomId = null;
+        const roomAddon = selectedAddons.find(a => 
+            a.name.toLowerCase().includes('room') || 
+            a.name.toLowerCase().includes('suite') ||
+            a.name.toLowerCase().includes('deluxe') ||
+            a.name.toLowerCase().includes('vip')
+        );
+        
+        if (roomAddon) {
+            roomId = roomAddon._id;
+        } else {
+        }
+        
+        loadBoardingDates(roomId); 
+        
+        const timeSlotsGroup = document.querySelector('#timeSlots').closest('.form-group');
+        if (timeSlotsGroup) {
+            timeSlotsGroup.style.display = 'none';
+        }
+    } else {
+        const timeSlotsGroup = document.querySelector('#timeSlots').closest('.form-group');
+        if (timeSlotsGroup) {
+            timeSlotsGroup.style.display = 'block';
+        }
+    }
+}
+}
+
+
+function validateStep(step) {
+    const serviceType = selectedService ? getServiceType(selectedService) : null;
+    
+    if (step === 1) {
+        if (!selectedService) {
+            showMessage('Please select a service', 'warning');
+            return false;
+        }
+        if (serviceType === 'boarding') {
+            return true;
+        }
+        if (selectedService.hasStyles && 
+            selectedService.styles?.length > 0 && 
+            !selectedStyle) {
+            showMessage('Please select a style for this service', 'warning');
+            return false;
+        }
+        return true;
+    }
+    
+    if (step === 2) {
+        if (!selectedPet) {
+            showMessage('Please select your pet', 'warning');
+            return false;
+        }
+        if (serviceType !== 'boarding' && !selectedGroomer) {
+            showMessage('Please select a groomer', 'warning');
+            return false;
+        }
+        if (serviceType === 'boarding' && !selectedGroomer) {
+            selectedGroomer = allStaff[0];
+        }
+        return true;
+    }
+    
+    if (step === 3) {
+        const appointmentDateInput = document.getElementById('appointmentDate');
+        const appointmentEndDateInput = document.getElementById('appointmentEndDate');
+        
+        const startDateValue = appointmentDateInput ? appointmentDateInput.value : '';
+        const endDateValue = appointmentEndDateInput ? appointmentEndDateInput.value : '';
+        
+
+        
+        if (serviceType === 'boarding') {
+            if (!startDateValue || startDateValue === '') {
+                showMessage('Please select a check-in date', 'warning');
+                return false;
+            }
+            
+            if (!endDateValue || endDateValue === '') {
+                showMessage('Please select a check-out date', 'warning');
+                return false;
+            }
+            
+            const start = new Date(startDateValue);
+            const end = new Date(endDateValue);
+            
+            if (end <= start) {
+                showMessage('Check-out date must be after check-in date', 'error');
+                return false;
+            }
+            
+            if (!selectedTimeSlot || !selectedTimeSlot.isBoarding) {
+                updateBoardingPreview();
+            }
+            
+            if (!selectedTimeSlot || !selectedTimeSlot.nights || selectedTimeSlot.nights < 1) {
+                showMessage('Error calculating boarding duration. Please try again.', 'error');
+                return false;
+            }
+            
+
+            return true;
+            
+        } 
+        else {
+            if (!startDateValue || startDateValue === '') {
+                showMessage('Please select a date', 'warning');
+                return false;
+            }
+            
+            if (!selectedTimeSlot) {
+                showMessage('Please select a time slot', 'warning');
+                return false;
+            }
+            
+            return true;
+        }
+    }
+    
+    return true;
+}
+
+function updateButtons() {
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    if (!prevBtn || !nextBtn) return;
+    
+    prevBtn.style.display = currentStep === 1 ? 'none' : 'block';
+    
+    if (currentStep === 4) {
+        nextBtn.innerHTML = '<i class="fas fa-check"></i> Confirm Booking';
+        nextBtn.className = 'btn btn-success';
+    } else {
+        nextBtn.innerHTML = 'Next <i class="fas fa-arrow-right"></i>';
+        nextBtn.className = 'btn btn-primary';
+    }
+}
+
+function showAppointmentPolicy() {
+    const modal = document.createElement('div');
+    modal.className = 'terms-modal active';
+    modal.innerHTML = `
+        <div class="terms-modal-content">
+            <div class="terms-modal-header">
+                <h3>📅 Appointment Policy</h3>
+                <span class="close-modal" onclick="closeTermsModal(this)">&times;</span>
+            </div>
+            <div class="terms-modal-body">
+                <h4>🐾 Booking & Cancellation Policy</h4>
+                <ul>
+                    <li><strong>Free Cancellation:</strong> Cancel up to 2 hours before your scheduled appointment at no charge</li>
+                    <li><strong>Late Cancellation Fee:</strong> Cancellations within 2 hours of appointment time may incur a 50% service fee</li>
+                    <li><strong>No-Show Policy:</strong> Failure to show up will result in the full service charge</li>
+                    <li><strong>Rescheduling:</strong> You can reschedule appointments up to 2 hours before the scheduled time</li>
+                </ul>
+                <h4>🐕🐱 Pet Requirements</h4>
+                <ul>
+                    <li><strong>Vaccinations Required:</strong> All pets must have current vaccinations</li>
+                    <li><strong>Health Disclosure:</strong> Inform us of any allergies, medical conditions, or behavioral issues</li>
+                    <li><strong>Safety First:</strong> We reserve the right to refuse service if a pet poses safety risks</li>
+                </ul>
+                <h4>💰 Payment Terms</h4>
+                <ul>
+                    <li><strong>Payment Due:</strong> Payment is collected after your appointment is completed</li>
+                    <li><strong>Variable Pricing:</strong> Final prices may vary based on pet size and coat condition</li>
+                </ul>
+            </div>
+            <div class="terms-modal-footer">
+                <button class="btn-accept-terms" onclick="acceptPolicy(this)">Accept & Continue</button>
+                <button class="btn-close-terms" onclick="closeTermsModal(this)">Close</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+}
+
+function showFullTerms() {
+    const modal = document.createElement('div');
+    modal.className = 'terms-modal active';
+    modal.innerHTML = `
+        <div class="terms-modal-content">
+            <div class="terms-modal-header">
+                <h3>📜 Terms & Conditions</h3>
+                <span class="close-modal" onclick="closeTermsModal(this)">&times;</span>
+            </div>
+            <div class="terms-modal-body">
+                <h4>FurCare Pet Grooming Services</h4>
+                <p>By using our services, you agree to these terms and conditions.</p>
+                <h5>Service Agreement</h5>
+                <ul>
+                    <li>All appointments must be booked through our online system</li>
+                    <li>Services are subject to availability</li>
+                    <li>Prices may vary based on pet size and condition</li>
+                </ul>
+                <h5>Liability</h5>
+                <ul>
+                    <li>We are not responsible for pre-existing health conditions</li>
+                    <li>Minor grooming risks are acknowledged by booking</li>
+                    <li>Owners must disclose all pet behavioral issues</li>
+                </ul>
+                <h5>Privacy</h5>
+                <ul>
+                    <li>Your information is kept confidential</li>
+                    <li>We may use photos for promotional purposes with consent</li>
+                    <li>Pet records are maintained securely</li>
+                </ul>
+            </div>
+            <div class="terms-modal-footer">
+                <button class="btn-close-terms" onclick="closeTermsModal(this)">Close</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+}
+
+function closeTermsModal(element) {
+    const modal = element.closest('.terms-modal');
+    modal.classList.remove('active');
+    setTimeout(() => {
+        modal.remove();
+        document.body.style.overflow = 'auto';
+    }, 300);
+}
+
+function acceptPolicy(element) {
+    document.getElementById('agreePolicy').checked = true;
+    closeTermsModal(element);
+    showMessage('Policy accepted', 'success');
+}
+
+document.addEventListener('DOMContentLoaded', async function() {
+    
+    if (typeof loadNavigationHeader === 'function') {
+        loadNavigationHeader('appointment');
+    }
+    
+    if (typeof checkUserAuth === 'function') {
+        checkUserAuth();
+    }
+    
+    initializeAPI();
+    
+    try {
+        await loadCurrentUser();
+        await loadServices();
+        await loadPets();
+        await loadStaff();
+        
+    } catch (error) {
+        showMessage('Failed to load page data: ' + error.message, 'error');
+    }
+    
+    updateButtons();
+});
+
+
+async function submitBooking() {
+    
+    isBookingInProgress = true;
+    bookingCompleted = false;
+    
+    if (!currentUser || !currentUser._id) {
+        showMessage('User information not loaded. Please refresh the page.', 'error');
+        isBookingInProgress = false;
+        return;
+    }
+
+    if (!selectedService || !selectedPet || !selectedDate || !selectedTimeSlot) {
+        showMessage('Please complete all required fields', 'error');
+        isBookingInProgress = false;
+        return;
+    }
+    
+    const serviceType = getServiceType(selectedService);
+    
+    if (serviceType !== 'boarding' && !selectedGroomer) {
+        showMessage('Please select a groomer', 'error');
+        isBookingInProgress = false;
+        return;
+    }
+
+    if (!selectedPaymentMethod) {
+        showMessage('Please select a payment method', 'warning');
+        isBookingInProgress = false;
+        return;
+    }
+
+    const agreePolicyCheckbox = document.getElementById('agreePolicy');
+    if (!agreePolicyCheckbox || !agreePolicyCheckbox.checked) {
+        showMessage('Please agree to the appointment policy and terms & conditions', 'warning');
+        isBookingInProgress = false;
+        return;
+    }
+
+    const emailCheckbox = document.getElementById('emailNotif');
+    const smsCheckbox = document.getElementById('smsNotif');
+    
+    const emailNotif = emailCheckbox ? Boolean(emailCheckbox.checked) : true;
+    const smsNotif = smsCheckbox ? Boolean(smsCheckbox.checked) : false;
+
+
+    let subtotal = 0;
+    let bookingAddons = [];
+    
+    if (serviceType === 'boarding' && selectedTimeSlot?.isBoarding) {
+        const nights = selectedTimeSlot.nights || 1;
+        
+        const roomAddon = selectedAddons.find(a => 
+            a.name.toLowerCase().includes('room') || 
+            a.name.toLowerCase().includes('suite') ||
+            a.name.toLowerCase().includes('kennel') ||
+            a.name.toLowerCase().includes('deluxe') ||
+            a.name.toLowerCase().includes('vip')
+        );
+        
+        const serviceAddons = selectedAddons.filter(a => 
+            !a.name.toLowerCase().includes('room') &&
+            !a.name.toLowerCase().includes('suite') &&
+            !a.name.toLowerCase().includes('kennel') &&
+            !a.name.toLowerCase().includes('deluxe') &&
+            !a.name.toLowerCase().includes('vip')
+        );
+        
+        if (roomAddon) {
+            bookingAddons.push({
+                addonId: roomAddon._id,
+                name: roomAddon.name,
+                price: Number(roomAddon.price)
+            });
+        }
+        
+        serviceAddons.forEach(addon => {
+            bookingAddons.push({
+                addonId: addon._id,
+                name: addon.name,
+                price: Number(addon.price)
+            });
+        });
+        
+        const roomPrice = roomAddon ? Number(roomAddon.price) : 0;
+        const servicesTotal = serviceAddons.reduce((sum, a) => sum + Number(a.price || 0), 0);
+        const pricePerNight = roomPrice + servicesTotal;
+        subtotal = pricePerNight * nights;
+        
+    } else {
+        const basePrice = selectedPet.type === 'dog' || selectedPet.type === 'Dog' 
+            ? Number(selectedService.dogPrice) || 0
+            : Number(selectedService.catPrice || selectedService.dogPrice) || 0;
+        
+        subtotal = basePrice;
+        
+        if (selectedStyle) {
+            subtotal += Number(selectedStyle.price) || 0;
+        }
+        
+        if (selectedAddons.length > 0) {
+            selectedAddons.forEach(addon => {
+                subtotal += Number(addon.price) || 0;
+                bookingAddons.push({
+                    addonId: addon._id,
+                    name: addon.name,
+                    price: Number(addon.price) || 0
+                });
+            });
+        }
+    }
+
+
+    const birthdayDiscountData = birthdayDiscountInfo && birthdayDiscountInfo.hasDiscount ? {
+        applied: true,
+        percentage: Number(birthdayDiscountInfo.percentage) || 30,
+        amount: Math.round((subtotal * (Number(birthdayDiscountInfo.percentage) || 30)) / 100),
+        petName: birthdayDiscountInfo.petName || selectedPet.name,
+        message: birthdayDiscountInfo.message || `🎉 ${selectedPet.name}'s Birthday Week - 30% OFF!`
+    } : {
+        applied: false,
+        percentage: 0,
+        amount: 0,
+        petName: '',
+        message: ''
+    };
+
+    const customerDiscountData = customerDiscountInfo && customerDiscountInfo.hasDiscount ? {
+        applied: true,
+        type: customerDiscountInfo.type || 'none',
+        percentage: Number(customerDiscountInfo.percentage) || 0,
+        amount: Math.round((subtotal * (Number(customerDiscountInfo.percentage) || 0)) / 100),
+        message: customerDiscountInfo.message || ''
+    } : {
+        applied: false,
+        type: 'none',
+        percentage: 0,
+        amount: 0,
+        message: ''
+    };
+
+
+    
+    const totalDiscountAmount = birthdayDiscountData.amount + customerDiscountData.amount;
+    const finalPrice = Math.max(0, subtotal - totalDiscountAmount);
+    
+ 
+
+    const bookingData = {
+        user: currentUser._id,
+        pet: selectedPet._id,
+        service: selectedService._id,
+        staff: selectedGroomer ? selectedGroomer._id : allStaff[0]._id,
+        appointmentDate: selectedDate,
+        startTime: selectedTimeSlot.startTime,
+        endTime: selectedTimeSlot.endTime,
+        slotId: selectedTimeSlot.slotId || null,
+        selectedStyle: selectedStyle ? selectedStyle._id : null,
+        selectedAddons: bookingAddons,
+        notes: document.getElementById('instructions')?.value?.trim() || '',
+        paymentMethod: selectedPaymentMethod,
+        totalPrice: subtotal,
+        
+        notificationPreferences: {
+            email: emailNotif,  
+            sms: smsNotif       
+        },
+        
+        termsAgreement: {
+            accepted: true,  
+            acceptedAt: new Date().toISOString(),
+            userAgent: navigator.userAgent
+        },
+        
+        birthdayDiscount: birthdayDiscountData,
+        customerDiscount: customerDiscountData
+    };
+
+    if (serviceType === 'boarding' && selectedTimeSlot && selectedTimeSlot.isBoarding) {
+        if (!selectedTimeSlot.startDate || !selectedTimeSlot.endDate) {
+            showMessage('❌ ERROR: Boarding dates are missing!', 'error');
+            isBookingInProgress = false;
+            return;
+        }
+        
+        bookingData.isBoarding = true;
+        bookingData.boardingStartDate = selectedTimeSlot.startDate;
+        bookingData.boardingEndDate = selectedTimeSlot.endDate;
+        bookingData.boardingNights = selectedTimeSlot.nights;
+        bookingData.requiresPrePayment = true;
+        bookingData.paymentStatus = 'pending';
+    } else {
+        bookingData.paymentStatus = 'pending';
+        bookingData.requiresPrePayment = false;
+    }
+
+
+    try {
+        const nextBtn = document.getElementById('nextBtn');
+        nextBtn.disabled = true;
+        nextBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        
+        showMessage('Processing your booking...', 'info', 2000);
+        
+        const token = localStorage.getItem('furcare_token');
+        const response = await fetch('http://localhost:3001/api/appointments', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(bookingData)
+        });
+        
+        const result = await response.json();
+        
+        if (response.status === 401) {
+            nextBtn.disabled = false;
+            nextBtn.innerHTML = '<i class="fas fa-check"></i> Confirm Booking';
+            showMessage('Session expired. Please login again.', 'error');
+            setTimeout(() => {
+                localStorage.removeItem('furcare_token');
+                window.location.href = 'loginreg.html';
+            }, 2000);
+            isBookingInProgress = false;
+            return;
+        }
+        
+        if (!response.ok) {
+            nextBtn.disabled = false;
+            nextBtn.innerHTML = '<i class="fas fa-check"></i> Confirm Booking';
+            showMessage('Error: ' + (result.message || 'Failed to book appointment'), 'error');
+            isBookingInProgress = false;
+            return;
+        }
+                
+        if (result.success) {
+            
+            showMessage('🎉 Appointment booked successfully!', 'success', 3000);
+            bookingCompleted = true;
+            
+            setTimeout(() => {
+                window.location.href = 'user_dashboard.html';
+            }, 2000);
+        } else {
+            nextBtn.disabled = false;
+            nextBtn.innerHTML = '<i class="fas fa-check"></i> Confirm Booking';
+            showMessage('Error: ' + (result.message || 'Failed to book appointment'), 'error');
+            isBookingInProgress = false;
+        }
+    } catch (error) {
+        const nextBtn = document.getElementById('nextBtn');
+        if (nextBtn) {
+            nextBtn.disabled = false;
+            nextBtn.innerHTML = '<i class="fas fa-check"></i> Confirm Booking';
+        }
+        showMessage('Failed to book appointment: ' + error.message, 'error');
+        isBookingInProgress = false;
+    }
+}
+
+
+
+async function checkBirthdayDiscount(petId) {
+    try {
+        
+        const token = localStorage.getItem('furcare_token');
+        const response = await fetch(`http://localhost:3001/api/pets/birthday-discount/${petId}`, {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success && result.hasDiscount) {
+            
+            return {
+                hasDiscount: true,
+                applied: true, 
+                percentage: result.discountPercentage || 30,
+                petName: result.petName,
+                message: result.birthdayMessage || `🎉 ${result.petName}'s Birthday Week - 30% OFF!`
+            };
+        }
+        
+        return { 
+            hasDiscount: false,
+            applied: false, 
+            percentage: 0
+        };
+        
+    } catch (error) {
+        return { 
+            hasDiscount: false,
+            applied: false,
+            percentage: 0
+        };
+    }
+}
+
+async function updateSummary() {
+    
+    const serviceType = getServiceType(selectedService);
+    
+    document.getElementById('summaryService').textContent = selectedService.serviceName;
+    document.getElementById('summaryPet').textContent = `${selectedPet.name} (${selectedPet.type})`;
+    
+    if (serviceType === 'boarding') {
+        document.getElementById('summaryGroomer').textContent = 'N/A (Boarding Service)';
+    } else {
+        document.getElementById('summaryGroomer').textContent = `${selectedGroomer.firstName} ${selectedGroomer.lastName}`;
+    }
+    
+    let subtotal = 0;
+
+    if (serviceType === 'boarding' && selectedTimeSlot?.isBoarding) {
+        const nights = selectedTimeSlot.nights || 1;
+        
+        const roomAddon = selectedAddons.find(a => 
+            a.name.toLowerCase().includes('room') || 
+            a.name.toLowerCase().includes('suite')
+        );
+        
+        const serviceAddons = selectedAddons.filter(a => 
+            !a.name.toLowerCase().includes('room') &&
+            !a.name.toLowerCase().includes('suite')
+        );
+        
+        const roomPrice = roomAddon ? roomAddon.price : 0;
+        const servicesTotal = serviceAddons.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
+        
+        const pricePerNight = roomPrice + servicesTotal;
+        subtotal = pricePerNight * nights;
+        
+        document.getElementById('summaryStyleRow').style.display = 'flex';
+        document.getElementById('summaryStyle').textContent = 
+            `${roomAddon ? roomAddon.name : 'No room'} (₱${roomPrice}/night) × ${nights} ${nights === 1 ? 'night' : 'nights'}`;
+        
+        if (serviceAddons.length > 0) {
+            document.getElementById('summaryAddonsRow').style.display = 'flex';
+            document.getElementById('summaryAddons').textContent = 
+                serviceAddons.map(a => `${a.name} (₱${a.price}/night)`).join(', ');
+        } else {
+            document.getElementById('summaryAddonsRow').style.display = 'none';
+        }
+        
+        const startDate = new Date(selectedTimeSlot.startDate);
+        const endDate = new Date(selectedTimeSlot.endDate);
+        document.getElementById('summaryDate').textContent = 
+            `${startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+        document.getElementById('summaryTime').textContent = `${nights} ${nights === 1 ? 'Night' : 'Nights'} Stay`;
+        
+    } else {
+        let basePrice = 0;
+        if (selectedPet.type === 'dog' || selectedPet.type === 'Dog') {
+            basePrice = Number(selectedService.dogPrice) || 0;
+        } else if (selectedPet.type === 'cat' || selectedPet.type === 'Cat') {
+            basePrice = Number(selectedService.catPrice) || Number(selectedService.dogPrice) || 0;
+        }
+        
+        subtotal = basePrice;
+
+        if (selectedStyle) {
+            const stylePrice = Number(selectedStyle.price) || 0;
+            subtotal += stylePrice;
+            document.getElementById('summaryStyleRow').style.display = 'flex';
+            document.getElementById('summaryStyle').textContent = `${selectedStyle.name} (+₱${stylePrice})`;
+        } else {
+            document.getElementById('summaryStyleRow').style.display = 'none';
+        }
+
+        if (selectedAddons.length > 0) {
+            document.getElementById('summaryAddonsRow').style.display = 'flex';
+            document.getElementById('summaryAddons').textContent = 
+                selectedAddons.map(a => `${a.name} (+₱${a.price})`).join(', ');
+            
+            selectedAddons.forEach(addon => {
+                subtotal += Number(addon.price) || 0;
+            });
+        } else {
+            document.getElementById('summaryAddonsRow').style.display = 'none';
+        }
+        
+        const dateObj = new Date(selectedDate);
+        document.getElementById('summaryDate').textContent = dateObj.toLocaleDateString('en-US', {
+            weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+        });
+        document.getElementById('summaryTime').textContent = selectedTimeSlot.displayTime;
+    }
+
+    currentSubtotal = subtotal;
+    
+
+    birthdayDiscountInfo = await checkBirthdayDiscount(selectedPet._id);
+    customerDiscountInfo = await checkCustomerDiscount();
+    
+    
+    let totalDiscountPercentage = 0;
+    let discountBreakdown = [];
+    
+    if (birthdayDiscountInfo && birthdayDiscountInfo.hasDiscount) {
+        totalDiscountPercentage += birthdayDiscountInfo.percentage;
+        discountBreakdown.push({
+            type: 'birthday',
+            icon: '🎉',
+            name: `${birthdayDiscountInfo.petName}'s Birthday Week`,
+            percentage: birthdayDiscountInfo.percentage,
+            amount: Math.round((subtotal * birthdayDiscountInfo.percentage) / 100)
+        });
+    }
+    
+    if (customerDiscountInfo && customerDiscountInfo.hasDiscount) {
+        totalDiscountPercentage += customerDiscountInfo.percentage;
+        
+        const typeLabels = {
+            'vip': 'VIP Customer',
+            'active': 'Active Customer',
+            'new': 'New Customer'
+        };
+        
+        const typeIcons = {
+            'vip': '🌟',
+            'active': '💎',
+            'new': '🎁'
+        };
+        
+        discountBreakdown.push({
+            type: customerDiscountInfo.type,
+            icon: typeIcons[customerDiscountInfo.type] || '🎉',
+            name: typeLabels[customerDiscountInfo.type] || 'Customer',
+            percentage: customerDiscountInfo.percentage,
+            amount: Math.round((subtotal * customerDiscountInfo.percentage) / 100)
+        });
+    }
+    
+    let totalDiscountAmount = Math.round((subtotal * totalDiscountPercentage) / 100);
+    let finalTotal = subtotal - totalDiscountAmount;
+    
+    currentFinalTotal = finalTotal;
+    
+
+    
+    let totalHTML = '';
+    
+    if (discountBreakdown.length > 0) {
+        totalHTML = `
+            <div style="text-align: right; padding: 10px 0; border-bottom: 1px dashed rgba(0,0,0,0.1);">
+                <div style="color: #6b7280; font-size: 14px; margin-bottom: 8px;">
+                    Subtotal: <span style="color: #1f2937; font-weight: 600;">₱${subtotal.toLocaleString()}</span>
+                </div>
+        `;
+        
+        discountBreakdown.forEach(discount => {
+            totalHTML += `
+                <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 8px 12px; border-radius: 8px; margin: 6px 0; border-left: 3px solid #f59e0b;">
+                    <div style="color: #92400e; font-weight: 700; font-size: 13px;">
+                        ${discount.icon} ${discount.name}
+                    </div>
+                    <div style="color: #78350f; font-size: 12px; margin-top: 2px;">
+                        ${discount.percentage}% Discount: <span style="font-weight: 700; color: #f59e0b;">-₱${discount.amount.toLocaleString()}</span>
+                    </div>
+                </div>
+            `;
+        });
+        
+        if (discountBreakdown.length > 1) {
+            totalHTML += `
+                <div style="background: linear-gradient(135deg, #dcfce7, #bbf7d0); padding: 10px 12px; border-radius: 8px; margin: 8px 0; border-left: 3px solid #10b981;">
+                    <div style="color: #065f46; font-weight: 800; font-size: 14px;">
+                        🎊 Combined Savings!
+                    </div>
+                    <div style="color: #047857; font-size: 13px; margin-top: 2px;">
+                        Total Discount: <span style="font-weight: 800; color: #10b981;">-₱${totalDiscountAmount.toLocaleString()} (${totalDiscountPercentage}%)</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        totalHTML += `
+            </div>
+            <div style="font-size: 24px; font-weight: 800; color: #10b981; text-align: right; margin-top: 10px;">
+                ₱${finalTotal.toLocaleString()}
+            </div>
+            <div style="text-align: right; color: #6b7280; font-size: 12px; margin-top: 4px; text-decoration: line-through;">
+                Original: ₱${subtotal.toLocaleString()}
+            </div>
+        `;
+    } else {
+        totalHTML = `₱${finalTotal.toLocaleString()}`;
+    }
+    
+    document.getElementById('summaryTotal').innerHTML = totalHTML;
+    
+    loadPaymentMethods();
+}
+
+
+async function checkCustomerDiscount() {
+    try {
+        
+        const token = localStorage.getItem('furcare_token');
+        const response = await fetch('http://localhost:3001/api/auth/customer-discount', {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success && result.hasDiscount) {
+            
+            return {
+                hasDiscount: true,
+                applied: true, 
+                type: result.discountType || 'none',
+                percentage: result.discountPercentage || 0,
+                message: result.message,
+                completedAppointments: result.completedAppointments,
+                totalAppointments: result.totalAppointments
+            };
+        }
+        
+        return { 
+            hasDiscount: false,
+            applied: false, 
+            type: 'none',
+            percentage: 0
+        };
+        
+    } catch (error) {
+        return { 
+            hasDiscount: false,
+            applied: false,
+            type: 'none',
+            percentage: 0
+        };
+    }
+}
+
+
+</script>
+</body>
+</html>

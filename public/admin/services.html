@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FurCare - Services Management</title>
+    <link rel="stylesheet" href="css/services.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="image/logo.png" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="shortcut icon" type="image/x-icon" href="logo.png" />
+</head>
+<body>
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <div class="admin-container">
+        <iframe src="sidebar.html" id="sidebarFrame"></iframe>
+
+        <main class="main-content">
+            <div class="page-header">
+                <div class="page-info">
+                    <h1>🐾 Our Services</h1>
+                    <p>Complete grooming solutions for your beloved pets</p>
+                </div>
+                <button class="add-service-btn" onclick="openAddServiceModal()">
+                    <i class="fas fa-plus"></i> Add New Service
+                </button>
+            </div>
+
+            <div class="services-grid" id="servicesGrid">
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Loading services...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="serviceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Service</h3>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            
+            <form id="serviceForm" onsubmit="saveService(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="serviceId">
+                    
+                    <div class="form-group">
+                        <label for="serviceName">Service Name *</label>
+                        <input type="text" id="serviceName" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" class="form-control" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group" id="slotsFieldGroup" style="display: none;">
+                        <label for="availableSlots">Available Rooms *</label>
+                        <input type="number" id="availableSlots" class="form-control" min="0" >
+                        <small style="color: #9ca3af;">Number of rooms available for this type</small>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dogPrice">Dog Price (₱) *</label>
+                            <input type="number" id="dogPrice" class="form-control" step="0.01" min="0" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="catPrice">Cat Price (₱)</label>
+                            <input type="number" id="catPrice" class="form-control" step="0.01" min="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="duration">Duration (minutes) *</label>
+                        <input type="number" id="duration" class="form-control" min="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="hasStyles">
+                                This service has different styles
+                            </label>
+                            
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="hasAddons">
+                                This service has add-on options
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Service
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="stylesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Manage Styles</h3>
+                <span class="close" onclick="closeStylesModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <button class="btn btn-primary" onclick="openAddStyleForm()">
+                    <i class="fas fa-plus"></i> Add New Style
+                </button>
+                
+                <div id="addStyleForm" class="add-form-section" style="display: none;">
+                    <h4 id="styleFormTitle">Add Style</h4>
+                    <form id="styleForm" onsubmit="saveStyle(event)">
+                        <input type="hidden" id="currentServiceId">
+                        <input type="hidden" id="editingStyleId">
+                        
+                        <div class="form-group">
+                            <label>Pet Type *</label>
+                            <div class="pet-type-selector">
+                                <button type="button" class="pet-type-btn active" data-type="dog" onclick="selectPetType(event, 'dog')">
+                                    🐕 Dog
+                                </button>
+                                <button type="button" class="pet-type-btn" data-type="cat" onclick="selectPetType(event, 'cat')">
+                                    🐱 Cat
+                                </button>
+                            </div>
+                            <input type="hidden" id="stylePetType" value="dog">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="styleName">Style Name *</label>
+                            <input type="text" id="styleName" class="form-control" required >
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="stylePrice">Additional Fee (₱) *</label>
+                            <input type="number" id="stylePrice" class="form-control" step="0.01" min="0" required >
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="styleDescription">Description</label>
+                            <textarea id="styleDescription" class="form-control" rows="2" ></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="styleImage">Sample Image (Optional)</label>
+                            <input type="file" id="styleImage" class="form-control" accept="image/*" onchange="previewStyleImage(event)" style="display: none;">
+                            <div class="image-preview empty" id="styleImagePreview" onclick="document.getElementById('styleImage').click()">
+                                <i class="fas fa-image" style="font-size: 48px;"></i>
+                                <p>Click to upload image</p>
+                            </div>
+                            <small style="color: #6b7280; display: block; margin-top: 5px;">
+                                💡 Keep images under 100KB for best results
+                            </small>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <button type="button" class="btn btn-secondary" onclick="cancelStyleForm()">Cancel</button>
+                            <button type="submit" class="btn btn-primary" id="saveStyleBtn">
+                                <i class="fas fa-save"></i> Save Style
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="items-list" id="stylesList">
+                    <p style="text-align: center; color: #9ca3af; margin-top: 20px;">No styles added yet</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="addonsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Manage Add-ons</h3>
+                <span class="close" onclick="closeAddonsModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <button class="btn btn-primary" onclick="openAddAddonForm()">
+                    <i class="fas fa-plus"></i> Add New Add-on
+                </button>
+                
+                <div id="addAddonForm" class="add-form-section" style="display: none;">
+                    <h4 id="addonFormTitle">Add Add-on</h4>
+                    <form id="addonForm" onsubmit="saveAddon(event)">
+                        <input type="hidden" id="currentAddonServiceId">
+                        <input type="hidden" id="editingAddonId">
+                        
+                        <div class="form-group">
+                            <label for="addonName">Add-on Name *</label>
+                            <input type="text" id="addonName" class="form-control" required >
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="addonPrice">Additional Fee (₱) *</label>
+                            <input type="number" id="addonPrice" class="form-control" step="0.01" min="0" required >
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="addonDescription">Description</label>
+                            <textarea id="addonDescription" class="form-control" rows="2"></textarea>
+                        </div>
+                        
+                        <div class="form-group" id="addonSlotsField" style="display: none;">
+                            <label for="addonAvailableSlots">🏠 Available Rooms</label>
+                            <input type="number" id="addonAvailableSlots" class="form-control" min="0">
+                            <small style="color: #9ca3af;">Number of rooms available</small>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <button type="button" class="btn btn-secondary" onclick="cancelAddonForm()">Cancel</button>
+                            <button type="submit" class="btn btn-primary" id="saveAddonBtn">
+                                <i class="fas fa-save"></i> Save Add-on
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="items-list" id="addonsList">
+                    <p style="text-align: center; color: #9ca3af; margin-top: 20px;">No add-ons added yet</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="deleteModal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="delete-modal-content">
+            <div class="modal-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                </svg>
+            </div>
+            <h2 id="deleteModalTitle">Delete Item</h2>
+            <p id="deleteModalMessage">Are you sure you want to delete this item?</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn-confirm" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3001/api'; 
+        let currentService = null;
+        let services = [];
+        let deleteCallback = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadServices();
+            
+            const serviceNameInput = document.getElementById('serviceName');
+            if (serviceNameInput) {
+                serviceNameInput.addEventListener('input', function() {
+                    const isPetBoarding = this.value.toLowerCase().includes('boarding');
+                    document.getElementById('slotsFieldGroup').style.display = isPetBoarding ? 'block' : 'none';
+                });
+            }
+        });
+
+        async function loadServices() {
+            try {
+                const response = await fetch(`${API_URL}/services`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    services = result.data;
+                    renderServices();
+                } else {
+                    showMessage('Failed to load services', 'error');
+                }
+            } catch (error) {
+                showMessage('Error connecting to server. Make sure backend is running on port 3001.', 'error');
+                document.getElementById('servicesGrid').innerHTML = `
+                    <div style="text-align: center; color: white; padding: 40px;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 60px; margin-bottom: 20px;"></i>
+                        <h3>Connection Error</h3>
+                        <p>Cannot connect to server. Make sure your backend is running on port 3001.</p>
+                        <button class="add-service-btn" onclick="loadServices()" style="margin-top: 20px;">
+                            <i class="fas fa-sync"></i> Retry
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function renderServices() {
+            const grid = document.getElementById('servicesGrid');
+            
+            if (services.length === 0) {
+                grid.innerHTML = `
+                    <div style="text-align: center; color: white; padding: 60px;">
+                        <i class="fas fa-cut" style="font-size: 80px; opacity: 0.5; margin-bottom: 20px;"></i>
+                        <h3 style="font-size: 28px; margin-bottom: 10px;">No Services Found</h3>
+                        <p>Start by adding your first grooming service.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = services.map(service => {
+                const stylesCount = service.styles?.length || 0;
+                const addonsCount = service.addons?.length || 0;
+                
+                return `
+                <div class="service-card">
+                    <span class="service-icon">${getServiceIcon(service.serviceName)}</span>
+                    <h3 class="service-name">${service.serviceName}</h3>
+                    <p class="service-description">${service.description || 'No description'}</p>
+                    <div class="service-price">₱${service.dogPrice.toLocaleString()}</div>
+                    <div class="service-meta">
+                        <span><i class="fas fa-clock"></i> ${service.duration} mins</span>
+                        ${service.hasStyles ? `<span><i class="fas fa-cut"></i> ${stylesCount} Styles</span>` : ''}
+                        ${service.hasAddons ? `<span><i class="fas fa-plus-circle"></i> ${addonsCount} Add-ons</span>` : ''}
+                    </div>
+                    <div class="service-actions">
+                        <button class="btn btn-sm btn-primary" onclick='editService(${JSON.stringify(service).replace(/'/g, "&apos;")})'>
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        ${service.hasStyles ? `<button class="btn btn-sm btn-secondary" onclick="manageStyles('${service._id}')"><i class="fas fa-cut"></i> Styles</button>` : ''}
+                        ${service.hasAddons ? `<button class="btn btn-sm btn-secondary" onclick="manageAddons('${service._id}')"><i class="fas fa-plus-circle"></i> Add-ons</button>` : ''}
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function getServiceIcon(name) {
+            const n = name.toLowerCase();
+            if (n.includes('full')) return '✂️';
+            if (n.includes('bath')) return '🛁';
+            if (n.includes('nail')) return '💅';
+            if (n.includes('dental')) return '🦷';
+            if (n.includes('boarding')) return '🏠';
+            return '🐾';
+        }
+
+        function openAddServiceModal() {
+            document.getElementById('modalTitle').textContent = 'Add New Service';
+            document.getElementById('serviceForm').reset();
+            document.getElementById('serviceId').value = '';
+            document.getElementById('slotsFieldGroup').style.display = 'none';
+            document.getElementById('serviceModal').style.display = 'block';
+            
+            const modalBody = document.querySelector('#serviceModal .modal-body');
+            if (modalBody) modalBody.scrollTop = 0;
+        }
+
+        function editService(service) {
+            document.getElementById('serviceModal').style.display = 'block';
+            
+            document.getElementById('modalTitle').textContent = 'Edit Service';
+            document.getElementById('serviceId').value = service._id;
+            document.getElementById('serviceName').value = service.serviceName;
+            document.getElementById('description').value = service.description || '';
+            document.getElementById('dogPrice').value = service.dogPrice;
+            document.getElementById('catPrice').value = service.catPrice || '';
+            document.getElementById('duration').value = service.duration;
+            document.getElementById('hasStyles').checked = service.hasStyles;
+            document.getElementById('hasAddons').checked = service.hasAddons;
+            
+            const isPetBoarding = service.serviceName.toLowerCase().includes('boarding');
+            const slotsField = document.getElementById('slotsFieldGroup');
+            slotsField.style.display = isPetBoarding ? 'block' : 'none';
+            
+            if (isPetBoarding) {
+                document.getElementById('availableSlots').value = service.availableSlots || 0;
+            }
+            
+            const modalBody = document.querySelector('#serviceModal .modal-body');
+            if (modalBody) modalBody.scrollTop = 0;
+        }
+
+        async function saveService(event) {
+            event.preventDefault();
+            
+            const serviceId = document.getElementById('serviceId').value;
+            const dogPrice = parseFloat(document.getElementById('dogPrice').value);
+            const catPriceInput = document.getElementById('catPrice').value;
+            const serviceName = document.getElementById('serviceName').value;
+            const isPetBoarding = serviceName.toLowerCase().includes('boarding');
+            
+            const serviceData = {
+                serviceName: serviceName,
+                description: document.getElementById('description').value,
+                dogPrice: dogPrice,
+                catPrice: catPriceInput ? parseFloat(catPriceInput) : dogPrice,
+                duration: parseInt(document.getElementById('duration').value),
+                hasStyles: document.getElementById('hasStyles').checked,
+                hasAddons: document.getElementById('hasAddons').checked,
+                isActive: true
+            };
+            
+            if (isPetBoarding) {
+                const slotsValue = document.getElementById('availableSlots').value;
+                serviceData.availableSlots = slotsValue ? parseInt(slotsValue) : 0;
+            }
+
+            try {
+                const url = serviceId ? `${API_URL}/services/${serviceId}` : `${API_URL}/services`;
+                const method = serviceId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(serviceData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage(serviceId ? 'Service updated!' : 'Service added!', 'success');
+                    await loadServices();
+                    closeModal();
+                } else {
+                    showMessage(result.message || 'Failed to save', 'error');
+                }
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('serviceModal').style.display = 'none';
+        }
+
+        async function manageStyles(serviceId) {
+            try {
+                const modal = document.getElementById('stylesModal');
+                modal.style.display = 'block';
+                document.getElementById('stylesList').innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <div class="spinner"></div>
+                        <p style="color: #9ca3af; margin-top: 10px;">Loading styles...</p>
+                    </div>
+                `;
+                
+                const response = await fetch(`${API_URL}/services/${serviceId}`, {
+                    cache: 'no-cache' 
+                });
+                const result = await response.json();
+                
+                if (!result.success) {
+                    showMessage('Failed to load service details', 'error');
+                    modal.style.display = 'none';
+                    return;
+                }
+                
+                currentService = result.data;
+                
+                if (!currentService.hasStyles) {
+                    showMessage('⚠️ This service is not configured for styles. Enable "Has Styles" in service settings first.', 'warning');
+                    modal.style.display = 'none';
+                    return;
+                }
+                
+                document.getElementById('currentServiceId').value = serviceId;
+                renderStylesList();
+            } catch (error) {
+                showMessage('Error loading styles: ' + error.message, 'error');
+                document.getElementById('stylesModal').style.display = 'none';
+            }
+        }
+
+        function renderStylesList() {
+            const list = document.getElementById('stylesList');
+            const styles = currentService?.styles || [];
+            
+            if (styles.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #9ca3af; margin-top: 20px;">No styles added yet</p>';
+                return;
+            }
+            
+            list.innerHTML = styles.map(style => `
+                <div class="item-card">
+                    ${style.imageUrl ? `<img src="${style.imageUrl}" class="item-image" alt="${style.name}">` : ''}
+                    <div class="item-info">
+                        <h4>${style.petType === 'dog' ? '🐕' : '🐱'} ${style.name}</h4>
+                        <p>${style.description || 'No description'}</p>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <span class="item-price">₱${style.price}</span>
+                        <button class="btn btn-sm btn-primary" onclick='editStyle(${JSON.stringify(style).replace(/'/g, "&apos;")})'>
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="openDeleteModal('style', '${style._id}', '${style.name}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openAddStyleForm() {
+            const modalBody = document.querySelector('#stylesModal .modal-body');
+            
+            document.getElementById('styleFormTitle').textContent = 'Add Style';
+            document.getElementById('editingStyleId').value = '';
+            document.getElementById('styleForm').reset();
+            document.getElementById('stylePetType').value = 'dog';
+            
+            document.querySelectorAll('.pet-type-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('.pet-type-btn[data-type="dog"]').classList.add('active');
+            
+            const preview = document.getElementById('styleImagePreview');
+            preview.innerHTML = '<i class="fas fa-image" style="font-size: 48px;"></i><p>Click to upload image</p>';
+            preview.classList.add('empty');
+            
+            document.getElementById('saveStyleBtn').innerHTML = '<i class="fas fa-save"></i> Save Style';
+            
+            document.getElementById('addStyleForm').style.display = 'block';
+            
+            if (modalBody) {
+                setTimeout(() => {
+                    modalBody.scrollTop = 0;
+                }, 100);
+            }
+        }
+
+        function editStyle(style) {
+            document.getElementById('styleFormTitle').textContent = 'Edit Style';
+            document.getElementById('editingStyleId').value = style._id;
+            document.getElementById('styleName').value = style.name;
+            document.getElementById('stylePrice').value = style.price;
+            document.getElementById('styleDescription').value = style.description || '';
+            document.getElementById('stylePetType').value = style.petType;
+            
+            document.querySelectorAll('.pet-type-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.pet-type-btn[data-type="${style.petType}"]`).classList.add('active');
+            
+            const preview = document.getElementById('styleImagePreview');
+            if (style.imageUrl) {
+                preview.innerHTML = `<img src="${style.imageUrl}" alt="Preview">`;
+                preview.classList.remove('empty');
+            } else {
+                preview.innerHTML = '<i class="fas fa-image" style="font-size: 48px;"></i><p>Click to upload image</p>';
+                preview.classList.add('empty');
+            }
+            
+            document.getElementById('saveStyleBtn').innerHTML = '<i class="fas fa-save"></i> Update Style';
+            
+            const formSection = document.getElementById('addStyleForm');
+            formSection.style.display = 'block';
+            
+            setTimeout(() => {
+                formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        function selectPetType(event, type) {
+            event.preventDefault();
+            document.getElementById('stylePetType').value = type;
+            document.querySelectorAll('.pet-type-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        function previewStyleImage(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('styleImagePreview');
+            
+            if (file) {
+                const sizeMB = (file.size / 1024).toFixed(2);
+                
+                if (file.size > 100000) {
+                    showMessage(`⚠️ Image is ${sizeMB}KB. Consider using a smaller image (under 100KB) to avoid issues.`, 'warning');
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                    preview.classList.remove('empty');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function saveStyle(event) {
+            event.preventDefault();
+            
+            const serviceId = document.getElementById('currentServiceId').value;
+            const styleId = document.getElementById('editingStyleId').value;
+            const file = document.getElementById('styleImage').files[0];
+            const saveBtn = document.getElementById('saveStyleBtn');
+            
+            if (!serviceId) {
+                showMessage('Service ID is missing!', 'error');
+                return;
+            }
+            
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            
+            const styleData = {
+                name: document.getElementById('styleName').value.trim(),
+                price: parseFloat(document.getElementById('stylePrice').value),
+                petType: document.getElementById('stylePetType').value,
+                description: document.getElementById('styleDescription').value.trim(),
+                imageUrl: ''
+            };
+
+            if (!styleData.name || !styleData.price || !styleData.petType) {
+                showMessage('Please fill in all required fields', 'error');
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = styleId ? '<i class="fas fa-save"></i> Update Style' : '<i class="fas fa-save"></i> Save Style';
+                return;
+            }
+
+            if (file) {
+                try {
+                    const imageData = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = (e) => resolve(e.target.result);
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    });
+                    styleData.imageUrl = imageData;
+                } catch (error) {
+                    showMessage('Error processing image', 'error');
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = styleId ? '<i class="fas fa-save"></i> Update Style' : '<i class="fas fa-save"></i> Save Style';
+                    return;
+                }
+            } else if (styleId) {
+                const existingStyle = currentService.styles.find(s => s._id === styleId);
+                if (existingStyle && existingStyle.imageUrl) {
+                    styleData.imageUrl = existingStyle.imageUrl;
+                }
+            }
+
+            try {
+                const url = styleId 
+                    ? `${API_URL}/services/${serviceId}/styles/${styleId}`
+                    : `${API_URL}/services/${serviceId}/styles`;
+                const method = styleId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(styleData)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Server returned ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage(styleId ? 'Style updated successfully!' : 'Style added successfully!', 'success');
+                    currentService = result.data;
+                    renderStylesList();
+                    cancelStyleForm();
+                    await loadServices();
+                } else {
+                    showMessage(result.message || 'Failed to save style', 'error');
+                }
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = styleId ? '<i class="fas fa-save"></i> Update Style' : '<i class="fas fa-save"></i> Save Style';
+            }
+        }
+
+        function openDeleteModal(type, id, name) {
+            const modal = document.getElementById('deleteModal');
+            const title = document.getElementById('deleteModalTitle');
+            const message = document.getElementById('deleteModalMessage');
+            
+            if (type === 'style') {
+                title.textContent = 'Delete Style';
+                message.textContent = `Are you sure you want to delete "${name}"? This action cannot be undone.`;
+                deleteCallback = () => deleteStyle(id);
+            } else if (type === 'addon') {
+                title.textContent = 'Delete Add-on';
+                message.textContent = `Are you sure you want to delete "${name}"? This action cannot be undone.`;
+                deleteCallback = () => deleteAddon(id);
+            }
+            
+            modal.style.display = 'block';
+        }
+
+        function closeDeleteModal() {
+            const modal = document.getElementById('deleteModal');
+            modal.style.animation = 'modalFadeIn 0.2s ease reverse';
+            setTimeout(() => {
+                modal.style.display = 'none';
+                modal.style.animation = '';
+                deleteCallback = null;
+            }, 200);
+        }
+
+        async function confirmDelete() {
+            const modal = document.getElementById('deleteModal');
+            const actions = modal.querySelector('.modal-actions');
+            
+            actions.innerHTML = `
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <span>Deleting...</span>
+                </div>
+            `;
+            
+            if (deleteCallback) {
+                await deleteCallback();
+            }
+            
+            closeDeleteModal();
+        }
+
+        async function deleteStyle(styleId) {
+            try {
+                const response = await fetch(`${API_URL}/services/${currentService._id}/styles/${styleId}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('Style deleted!', 'success');
+                    currentService = result.data;
+                    renderStylesList();
+                    await loadServices();
+                } else {
+                    showMessage('Failed to delete style', 'error');
+                }
+            } catch (error) {
+                showMessage('Error deleting style', 'error');
+            }
+        }
+
+        function cancelStyleForm() {
+            document.getElementById('addStyleForm').style.display = 'none';
+            document.getElementById('styleForm').reset();
+            document.getElementById('editingStyleId').value = '';
+        }
+
+        function closeStylesModal() {
+            document.getElementById('stylesModal').style.display = 'none';
+            cancelStyleForm();
+        }
+
+        async function manageAddons(serviceId) {
+            currentService = services.find(s => s._id === serviceId);
+            
+            if (!currentService) {
+                showMessage('Service not found', 'error');
+                return;
+            }
+            
+            if (!currentService.hasAddons) {
+                showMessage('⚠️ This service is not configured for add-ons. Enable "Has Add-ons" in service settings first.', 'warning');
+                return;
+            }
+            
+            document.getElementById('currentAddonServiceId').value = serviceId;
+            document.getElementById('addonsModal').style.display = 'block';
+            renderAddonsList();
+        }
+
+        function renderAddonsList() {
+            const list = document.getElementById('addonsList');
+            const addons = currentService?.addons || [];
+            
+            if (addons.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #9ca3af; margin-top: 20px;">No add-ons added yet</p>';
+                return;
+            }
+            
+            const isPetBoarding = currentService.serviceName.toLowerCase().includes('boarding');
+            const isRoomType = (addonName) => addonName.toLowerCase().includes('room');
+            
+            list.innerHTML = addons.map(addon => `
+                <div class="item-card">
+                    <div class="item-info">
+                        <h4>${isRoomType(addon.name) ? '🏠' : '💎'} ${addon.name}</h4>
+                        <p>${addon.description || 'No description'}</p>
+                        ${isPetBoarding && isRoomType(addon.name) ? `
+                            <div style="margin-top: 10px;">
+                                <span style="background: rgba(16, 185, 129, 0.2); color: #10b981; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;">
+                                    <i class="fas fa-door-open"></i> ${addon.availableSlots || 0} rooms available
+                                </span>
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <span class="item-price">${addon.price === 0 ? 'Included' : '₱' + addon.price}</span>
+                        <button class="btn btn-sm btn-primary" onclick='editAddon(${JSON.stringify(addon).replace(/'/g, "&apos;")})'>
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="openDeleteModal('addon', '${addon._id}', '${addon.name}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openAddAddonForm() {
+            const modalBody = document.querySelector('#addonsModal .modal-body');
+            
+            document.getElementById('addonFormTitle').textContent = 'Add Add-on';
+            document.getElementById('editingAddonId').value = '';
+            document.getElementById('addonForm').reset();
+            document.getElementById('saveAddonBtn').innerHTML = '<i class="fas fa-save"></i> Save Add-on';
+            
+            document.getElementById('addonSlotsField').style.display = 'none';
+            
+            const addonNameInput = document.getElementById('addonName');
+            addonNameInput.removeEventListener('input', handleAddonNameInput);
+            addonNameInput.addEventListener('input', handleAddonNameInput);
+            
+            document.getElementById('addAddonForm').style.display = 'block';
+            if (modalBody) {
+                modalBody.scrollTop = 0;
+            }
+        }
+
+        function handleAddonNameInput(e) {
+            const isRoom = e.target.value.toLowerCase().includes('room');
+            document.getElementById('addonSlotsField').style.display = isRoom ? 'block' : 'none';
+        }
+
+        function editAddon(addon) {
+            document.getElementById('addonFormTitle').textContent = 'Edit Add-on';
+            document.getElementById('editingAddonId').value = addon._id;
+            document.getElementById('addonName').value = addon.name;
+            document.getElementById('addonPrice').value = addon.price;
+            document.getElementById('addonDescription').value = addon.description || '';
+            
+            const isRoomType = addon.name.toLowerCase().includes('room');
+            const slotsField = document.getElementById('addonSlotsField');
+            slotsField.style.display = isRoomType ? 'block' : 'none';
+            
+            if (isRoomType) {
+                const slotsInput = document.getElementById('addonAvailableSlots');
+                slotsInput.value = addon.availableSlots || 0;
+            }
+            
+            document.getElementById('saveAddonBtn').innerHTML = '<i class="fas fa-save"></i> Update Add-on';
+            
+            const formSection = document.getElementById('addAddonForm');
+            formSection.style.display = 'block';
+            
+            setTimeout(() => {
+                formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        async function saveAddon(event) {
+            event.preventDefault();
+            
+            const serviceId = document.getElementById('currentAddonServiceId').value;
+            const addonId = document.getElementById('editingAddonId').value;
+            const saveBtn = document.getElementById('saveAddonBtn');
+            
+            if (!serviceId) {
+                showMessage('Service ID is missing!', 'error');
+                return;
+            }
+            
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            
+            const addonName = document.getElementById('addonName').value.trim();
+            const isRoomType = addonName.toLowerCase().includes('room');
+            
+            const addonData = {
+                name: addonName,
+                price: parseFloat(document.getElementById('addonPrice').value),
+                description: document.getElementById('addonDescription').value.trim()
+            };
+            
+            if (isRoomType) {
+                const slotsInput = document.getElementById('addonAvailableSlots');
+                const slotsValue = slotsInput ? slotsInput.value.trim() : '';
+                addonData.availableSlots = slotsValue !== '' ? parseInt(slotsValue) : 0;
+            }
+
+            try {
+                const url = addonId 
+                    ? `${API_URL}/services/${serviceId}/addons/${addonId}`
+                    : `${API_URL}/services/${serviceId}/addons`;
+                const method = addonId ? 'PUT' : 'POST';
+                
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(addonData)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Server returned ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage(addonId ? 'Add-on updated successfully!' : 'Add-on added successfully!', 'success');
+                    
+                    currentService = result.data;
+                    
+                    renderAddonsList();
+                    cancelAddonForm();
+                    
+                    await loadServices();
+                } else {
+                    showMessage(result.message || 'Failed to save add-on', 'error');
+                }
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = addonId ? '<i class="fas fa-save"></i> Update Add-on' : '<i class="fas fa-save"></i> Save Add-on';
+            }
+        }
+
+        async function deleteAddon(addonId) {
+            try {
+                const response = await fetch(`${API_URL}/services/${currentService._id}/addons/${addonId}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('Add-on deleted!', 'success');
+                    currentService = result.data;
+                    renderAddonsList();
+                    await loadServices();
+                } else {
+                    showMessage('Failed to delete add-on', 'error');
+                }
+            } catch (error) {
+                showMessage('Error deleting add-on', 'error');
+            }
+        }
+
+        function cancelAddonForm() {
+            document.getElementById('addAddonForm').style.display = 'none';
+            document.getElementById('addonForm').reset();
+            document.getElementById('editingAddonId').value = '';
+        }
+
+        function closeAddonsModal() {
+            document.getElementById('addonsModal').style.display = 'none';
+            cancelAddonForm();
+        }
+
+        function showMessage(message, type = 'success') {
+            const messageDiv = document.createElement('div');
+            messageDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                padding: 15px 25px;
+                border-radius: 12px;
+                color: white;
+                font-weight: 600;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+                transform: translateX(400px);
+                transition: all 0.3s ease;
+                max-width: 400px;
+            `;
+            
+            if (type === 'success') {
+                messageDiv.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+            } else if (type === 'error') {
+                messageDiv.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+            } else if (type === 'warning') {
+                messageDiv.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
+            } else {
+                messageDiv.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+            }
+            
+            const icon = type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle';
+            messageDiv.innerHTML = `<i class="fas fa-${icon}"></i> ${message}`;
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => messageDiv.style.transform = 'translateX(0)', 100);
+            setTimeout(() => {
+                messageDiv.style.transform = 'translateX(400px)';
+                setTimeout(() => messageDiv.remove(), 300);
+            }, 3500);
+        }
+
+        window.onclick = function(event) {
+            if (event.target === document.getElementById('serviceModal')) closeModal();
+            if (event.target === document.getElementById('stylesModal')) closeStylesModal();
+            if (event.target === document.getElementById('addonsModal')) closeAddonsModal();
+        }
+
+        function toggleSidebar() {
+            const iframe = document.getElementById('sidebarFrame');
+            const overlay = document.getElementById('sidebarOverlay');
+            iframe.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function closeSidebar() {
+            const iframe = document.getElementById('sidebarFrame');
+            const overlay = document.getElementById('sidebarOverlay');
+            iframe.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        function logout() {
+            const modal = document.createElement('div');
+            modal.className = 'logout-modal';
+            modal.innerHTML = `
+                <div class="modal-backdrop"></div>
+                <div class="delete-modal-content">
+                    <div class="modal-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16,17 21,12 16,7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                    </div>
+                    <h2>Sign Out</h2>
+                    <p>Are you sure you want to sign out of FurCare Admin?</p>
+                    <div class="modal-actions">
+                        <button class="btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+                        <button class="btn-confirm" onclick="confirmLogout()">Sign Out</button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+            modal.querySelector('.modal-backdrop').onclick = closeLogoutModal;
+        }
+
+        function closeLogoutModal() {
+            const modal = document.querySelector('.logout-modal');
+            if (modal) {
+                modal.style.animation = 'modalFadeIn 0.2s ease reverse';
+                setTimeout(() => modal.remove(), 200);
+            }
+        }
+
+        function confirmLogout() {
+            const modal = document.querySelector('.logout-modal');
+            const actions = modal.querySelector('.modal-actions');
+            
+            actions.innerHTML = `
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <span>Signing out...</span>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                localStorage.removeItem('furcare_token');
+                localStorage.removeItem('furcare_user');
+                sessionStorage.removeItem('furcare_token');
+                sessionStorage.removeItem('furcare_user');
+                window.location.href = '../index.html';
+            }, 800);
+        }
+    </script>
+</body>
+</html>
