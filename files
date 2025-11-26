@@ -20,46 +20,53 @@ furcare/
 │             └──BoardingRoom.js
 ├──node_modules 
 ├──Public 
-│       └──admin 
-│       │         └──css
-│       │         └──images
-│       │         └──slot.html
-│       │         └──admin_dashboard.html
-│       │         └──appointments.html
-│       │        └──customers.html
-│       │         └──gallery.html
-│       │         └──reports.html
-│       │        └──schedule.html
-│       │         └──services.html
-│       │        └──sidebar.html
-│       │         └──staff.html
-│       └──user 
-│       │     └──css
-│       │     └──images
-│       │     └──api.js
-│       │     └──appointment.html
-│       │     └──gallery.html
-│       │     └──header.js
-│       │     └──Pet.js
-│       │      └──pets.html
-│       │      └──profile.html
-│       │      └──services.html
-│       │      └──user_dashboard.html
 │       └──css 
 │       └──images 
 │       └──index.html 
 │       └──loginreg.html 
 │       └──loginreg.js 
 └──routes 
-    └──holidays.js 
-    └──appointments.js 
-    └──gallery.js 
-    └──schedule.js 
-    └──services.js 
-    └──staff.js 
-    └──auth.js
-    └──pets.js
-    └──slots.js
-    └──boarding.js
-
-  
+│    └──holidays.js 
+│    └──appointments.js 
+│    └──gallery.js 
+│    └──schedule.js 
+│    └──services.js 
+│    └──staff.js 
+│    └──auth.js
+│    └──pets.js
+│    └──slots.js
+│    └──boarding.js
+│
+│  
+└──admin 
+│    └──css
+│    └──images
+│    └──slot.html
+│    └──admin_dashboard.html
+│    └──appointments.html
+│    └──customers.html
+│    └──customers.html
+│    └──customers.html
+│    └──customers.html
+│    └──gallery.html
+│    └──reports.html
+│    └──schedule.html
+│    └──services.html
+│    └──services.html
+│    └──sidebar.html
+│    └──sidebar.html
+│    └──staff.html
+│
+│
+└──user 
+│     └──css
+│     └──images
+│     └──api.js
+│    └──appointment.html
+│   └──gallery.html
+│    └──header.js
+│   └──Pet.js
+│   └──pets.html
+│  └──profile.html
+│ └──services.html
+│  └──user_dashboard.html

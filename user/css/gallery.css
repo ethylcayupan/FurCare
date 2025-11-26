@@ -173,7 +173,7 @@ body {
     font-size: 14px;
     margin-bottom: 8px;
     line-height: 1.5;
-        }
+}
 
 .style-tag {
     display: inline-block;
@@ -251,25 +251,29 @@ body {
 
 .close-lightbox {
     position: absolute;
-    top: 20px;
-    right: 30px;
-    font-size: 40px;
-    font-weight: bold;
-    color: #999;
-    cursor: pointer;
-    z-index: 10001;
-    width: 40px;
-    height: 40px;
+    top: 15px;
+    right: 15px;
+    width: 45px;
+    height: 45px;
     display: flex;
     align-items: center;
     justify-content: center;
+    background: white;
+    border: none;
     border-radius: 50%;
+    cursor: pointer;
+    z-index: 10001;
     transition: all 0.3s;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    font-size: 20px;
+    color: #666;
 }
 
 .close-lightbox:hover {
-    background: #f0f0f0;
-    color: #333;
+    background: #ef4444;
+    color: white;
+    transform: rotate(90deg) scale(1.1);
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
 }
 
 .before-after-container {
@@ -323,65 +327,6 @@ body {
     color: #2d1b4e;
 }
 
-@media (max-width: 768px) {
-    body {
-        margin-left: 0;
-    }
-
-    .main-content {
-        padding: 30px 15px;
-    }
-
-    .page-header h1 {
-        font-size: 32px;
-    }
-
-    .gallery-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .before-after-container {
-        grid-template-columns: 1fr;
-    }
-
-    .close-lightbox {
-        top: 15px;
-        right: 20px;
-        font-size: 30px;
-    }
-
-    .lightbox-content {
-        padding: 20px;
-    }
-}
-
-.close-lightbox {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    width: 45px;
-    height: 45px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: white;
-    border: none;
-    border-radius: 50%;
-    cursor: pointer;
-    z-index: 10001;
-    transition: all 0.3s;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    font-size: 20px;
-    color: #666;
-}
-
-.close-lightbox:hover {
-    background: #ef4444;
-    color: white;
-    transform: rotate(90deg) scale(1.1);
-    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
-}
-
 .close-modal-btn {
     width: 100%;
     padding: 15px;
@@ -409,4 +354,280 @@ body {
 
 .close-modal-btn i {
     font-size: 18px;
+}
+
+@media (max-width: 1024px) {
+    body {
+        margin-left: 0;
+        padding-top: 70px;
+    }
+
+    .main-content {
+        padding: 30px 20px;
+    }
+
+    .page-header h1 {
+        font-size: 36px;
+    }
+
+    .page-header p {
+        font-size: 16px;
+    }
+
+    .gallery-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+    }
+
+    .before-after-container {
+        gap: 15px;
+    }
+
+    .before-after-item img {
+        height: 250px;
+    }
+}
+
+@media (max-width: 768px) {
+    body {
+        margin-left: 0;
+        padding-top: 60px;
+    }
+
+    .main-content {
+        padding: 20px 15px;
+    }
+
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .page-header h1 {
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .page-header p {
+        font-size: 14px;
+    }
+
+    .filter-tabs {
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+    .filter-tab {
+        padding: 10px 20px;
+        font-size: 14px;
+    }
+
+    .gallery-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .before-after-image {
+        height: 150px;
+    }
+
+    .gallery-info {
+        padding: 20px;
+    }
+
+    .gallery-info h3 {
+        font-size: 18px;
+    }
+
+    .gallery-info p {
+        font-size: 13px;
+    }
+
+    .lightbox {
+        padding: 10px;
+        align-items: flex-start;
+        padding-top: 20px;
+    }
+
+    .lightbox-content {
+        padding: 20px;
+        max-height: 95vh;
+        border-radius: 15px;
+        margin: 0;
+    }
+
+    .close-lightbox {
+        top: 10px;
+        right: 10px;
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+
+    .before-after-container {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .before-after-item h3 {
+        font-size: 0.95rem;
+        margin-bottom: 10px;
+    }
+
+    .before-after-item img {
+        height: 200px;
+    }
+
+    .lightbox-details {
+        padding: 15px 0;
+    }
+
+    .lightbox-details h2 {
+        font-size: 1.4rem;
+        margin-bottom: 12px;
+    }
+
+    .lightbox-details p {
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+    }
+
+    .close-modal-btn {
+        padding: 12px;
+        font-size: 15px;
+        margin-top: 15px;
+    }
+
+    .loading-container,
+    .error-container,
+    .empty-container {
+        padding: 40px 15px;
+    }
+
+    .loading-container i,
+    .error-container i,
+    .empty-container i {
+        font-size: 36px;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-header h1 {
+        font-size: 24px;
+    }
+
+    .page-header p {
+        font-size: 13px;
+    }
+
+    .filter-tab {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+
+    .before-after-image {
+        height: 130px;
+    }
+
+    .image-label {
+        padding: 3px 10px;
+        font-size: 10px;
+    }
+
+    .gallery-info {
+        padding: 15px;
+    }
+
+    .gallery-info h3 {
+        font-size: 16px;
+    }
+
+    .gallery-info p {
+        font-size: 12px;
+    }
+
+    .style-tag {
+        padding: 5px 12px;
+        font-size: 11px;
+    }
+
+    .lightbox-content {
+        padding: 15px;
+    }
+
+    .close-lightbox {
+        width: 35px;
+        height: 35px;
+        font-size: 16px;
+    }
+
+    .before-after-item h3 {
+        font-size: 0.85rem;
+        margin-bottom: 8px;
+    }
+
+    .before-after-item img {
+        height: 180px;
+    }
+
+    .lightbox-details h2 {
+        font-size: 1.2rem;
+    }
+
+    .lightbox-details p {
+        font-size: 0.85rem;
+    }
+
+    .close-modal-btn {
+        padding: 10px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 768px) and (orientation: landscape) {
+    body {
+        padding-top: 50px;
+    }
+
+    .main-content {
+        padding: 15px;
+    }
+
+    .page-header {
+        margin-bottom: 20px;
+    }
+
+    .gallery-grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 15px;
+    }
+
+    .before-after-container {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .before-after-item img {
+        height: 180px;
+    }
+
+    .lightbox-content {
+        max-height: 85vh;
+    }
+}
+
+@media (max-width: 768px) {
+    #errorMessage {
+        font-size: 13px;
+        padding: 15px;
+    }
+
+    #errorMessage code {
+        font-size: 12px;
+        word-break: break-all;
+    }
+
+    button {
+        font-size: 14px;
+        padding: 10px 20px;
+    }
 }

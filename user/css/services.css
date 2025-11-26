@@ -1,6 +1,7 @@
 .page-header {
     text-align: center;
     margin-bottom: 50px;
+    padding: 0 20px;
 }
 
 .page-header h1 {
@@ -9,22 +10,19 @@
     margin-bottom: 15px;
 }
 
-  
 .page-header p {
     font-size: 18px;
     color: #666;
 }
 
-  
 .services-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     gap: 30px;
     margin-bottom: 40px;
-    }
+    padding: 0 20px;
+}
 
-    
-   
 .service-card {
     background: white;
     border-radius: 15px;
@@ -91,16 +89,6 @@
     box-shadow: 0 8px 20px rgba(102,126,234,0.3);
 }
 
-@media (max-width: 768px) {
-    .page-header h1 {
-        font-size: 32px;
-    }
-
-    .services-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
 .loading-container,
 .error-container,
 .empty-container {
@@ -142,16 +130,17 @@
 .quick-info {
     background: #f0f4ff;
     color: #667eea;
-    padding: 8px 12px;           
+    padding: 8px 12px;
     border-radius: 6px;
     font-size: 13px;
-    margin: 8px 0;
+    margin: 8px 8px 8px 0;
     display: inline-block;
 }
 
 .quick-info i {
     margin-right: 5px;
 }
+
 .service-details {
     display: flex;
     gap: 10px;
@@ -161,11 +150,11 @@
 }
 
 .duration-tag {
-    background: #f0f0f0;        
-    color: #666;          
+    background: #f0f0f0;
+    color: #666;
     padding: 6px 15px;
     border-radius: 20px;
-    font-size: 14px;          
+    font-size: 14px;
     font-weight: 500;
 }
 
@@ -202,7 +191,7 @@
     left: 0;
     top: 0;
     width: 100%;
-    height: 100%;       
+    height: 100%;
     background-color: rgba(0,0,0,0.6);
     align-items: center;
     justify-content: center;
@@ -212,14 +201,15 @@
 
 .modal-content {
     background-color: white;
-    border-radius: 20px;       
+    border-radius: 20px;
     max-width: 900px;
     width: 100%;
-    max-height: 90vh;       
+    max-height: 90vh;
     overflow-y: auto;
     position: relative;
     box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-    animation: modalSlideIn 0.3s ease-out;       
+    animation: modalSlideIn 0.3s ease-out;
+    margin: auto;
 }
 
 @keyframes modalSlideIn {
@@ -231,9 +221,9 @@
         opacity: 1;
         transform: translateY(0);
     }
-        }
+}
 
-.close-modal {      
+.close-modal {
     position: absolute;
     right: 20px;
     top: 20px;
@@ -247,8 +237,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;        
+    border-radius: 50%;
     transition: all 0.3s;
+    background: rgba(255, 255, 255, 0.9);
 }
 
 .close-modal:hover {
@@ -280,8 +271,6 @@
     color: white;
 }
 
-
-    
 .modal-info {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -296,16 +285,15 @@
     gap: 12px;
 }
 
-       
 .info-item i {
     font-size: 24px;
     color: #667eea;
+    flex-shrink: 0;
 }
 
-      
 .modal-section {
-    padding: 30px;            
-        }
+    padding: 30px;
+}
 
 .modal-section h3 {
     font-size: 24px;
@@ -334,7 +322,7 @@
     transition: all 0.3s;
 }
 
-   .style-card:hover {
+.style-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 10px 30px rgba(0,0,0,0.1);
     border-color: #667eea;
@@ -384,8 +372,6 @@
     line-height: 1.5;
 }
 
-
-
 .style-price {
     background: linear-gradient(135deg, #667eea, #764ba2);
     color: white;
@@ -395,15 +381,14 @@
     font-weight: 600;
     font-size: 16px;
     margin-top: 10px;
-      
 }
 
 .addons-list {
     display: flex;
     flex-direction: column;
-    gap: 15px;}
+    gap: 15px;
+}
 
-      
 .addon-item {
     display: flex;
     justify-content: space-between;
@@ -413,6 +398,7 @@
     border: 2px solid #e0e0e0;
     border-radius: 12px;
     transition: all 0.3s;
+    gap: 15px;
 }
 
 .addon-item:hover {
@@ -432,7 +418,6 @@
     font-size: 14px;
 }
 
-      
 .addon-price {
     background: #f0f4ff;
     color: #667eea;
@@ -440,6 +425,7 @@
     border-radius: 25px;
     font-weight: 700;
     font-size: 18px;
+    white-space: nowrap;
 }
 
 .modal-footer {
@@ -460,7 +446,6 @@
     font-weight: 700;
     transition: all 0.3s;
     font-family: 'Poppins', sans-serif;
-       
 }
 
 .btn-book-modal:hover {
@@ -468,19 +453,397 @@
     box-shadow: 0 10px 30px rgba(102,126,234,0.4);
 }
 
+
+@media (max-width: 1024px) {
+    .services-grid {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+    }
+
+    .styles-grid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+}
+
 @media (max-width: 768px) {
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .page-header h1 {
+        font-size: 32px;
+    }
+
+    .page-header p {
+        font-size: 16px;
+    }
+
+    .services-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 0 15px;
+    }
+
+    .service-icon {
+        padding: 30px;
+        font-size: 50px;
+    }
+
+    .service-content {
+        padding: 20px;
+    }
+
+    .service-content h3 {
+        font-size: 22px;
+    }
+
+    .price-tag {
+        font-size: 15px;
+        padding: 7px 18px;
+    }
+
+    .duration-tag {
+        font-size: 13px;
+        padding: 5px 12px;
+    }
+
+    .modal {
+        padding: 10px;
+    }
+
     .modal-content {
-        margin: 10px;
         max-height: 95vh;
+        border-radius: 15px;
+    }
+
+    .modal-header {
+        padding: 30px 20px 25px;
+        border-radius: 15px 15px 0 0;
+    }
+
+    .modal-icon {
+        font-size: 50px;
+    }
+
+    .modal-header h2 {
+        font-size: 26px;
+    }
+
+    .modal-description {
+        font-size: 14px;
+    }
+
+    .close-modal {
+        right: 15px;
+        top: 15px;
+        width: 35px;
+        height: 35px;
+        font-size: 28px;
+    }
+
+    .modal-info {
+        grid-template-columns: 1fr;
+        padding: 20px;
+        gap: 12px;
+    }
+
+    .info-item {
+        font-size: 14px;
+    }
+
+    .info-item i {
+        font-size: 20px;
+    }
+
+    .modal-section {
+        padding: 20px;
+    }
+
+    .modal-section h3 {
+        font-size: 20px;
     }
 
     .styles-grid {
         grid-template-columns: 1fr;
+        gap: 15px;
     }
 
     .addon-item {
         flex-direction: column;
-        gap: 15px;
         text-align: center;
+        padding: 15px;
+    }
+
+    .addon-info h4 {
+        font-size: 16px;
+    }
+
+    .addon-info p {
+        font-size: 13px;
+    }
+
+    .addon-price {
+        font-size: 16px;
+        padding: 8px 16px;
+    }
+
+    .modal-footer {
+        padding: 20px;
+    }
+
+    .btn-book-modal {
+        padding: 16px;
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-header {
+        margin-bottom: 25px;
+        padding: 0 15px;
+    }
+
+    .page-header h1 {
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .page-header p {
+        font-size: 14px;
+    }
+
+    .services-grid {
+        gap: 15px;
+        padding: 0 10px;
+    }
+
+    .service-card {
+        border-radius: 12px;
+    }
+
+    .service-icon {
+        padding: 25px;
+        font-size: 45px;
+    }
+
+    .service-content {
+        padding: 15px;
+    }
+
+    .service-content h3 {
+        font-size: 20px;
+        margin-bottom: 10px;
+    }
+
+    .service-content p {
+        font-size: 14px;
+        margin-bottom: 12px;
+    }
+
+    .quick-info {
+        font-size: 12px;
+        padding: 6px 10px;
+        margin: 6px 6px 6px 0;
+    }
+
+    .service-details {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 12px 0;
+    }
+
+    .price-tag {
+        font-size: 14px;
+        padding: 6px 16px;
+    }
+
+    .duration-tag {
+        font-size: 12px;
+        padding: 5px 10px;
+    }
+
+    .btn-view,
+    .btn-book {
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    .modal {
+        padding: 5px;
+    }
+
+    .modal-content {
+        border-radius: 12px;
+        max-height: 97vh;
+    }
+
+    .modal-header {
+        padding: 25px 15px 20px;
+        border-radius: 12px 12px 0 0;
+    }
+
+    .modal-icon {
+        font-size: 40px;
+        margin-bottom: 10px;
+    }
+
+    .modal-header h2 {
+        font-size: 22px;
+        margin-bottom: 8px;
+    }
+
+    .modal-description {
+        font-size: 13px;
+    }
+
+    .close-modal {
+        right: 10px;
+        top: 10px;
+        width: 32px;
+        height: 32px;
+        font-size: 24px;
+    }
+
+    .modal-info {
+        padding: 15px;
+        gap: 10px;
+    }
+
+    .info-item {
+        font-size: 13px;
+        gap: 10px;
+    }
+
+    .info-item i {
+        font-size: 18px;
+    }
+
+    .modal-section {
+        padding: 15px;
+    }
+
+    .modal-section h3 {
+        font-size: 18px;
+        margin-bottom: 15px;
+    }
+
+    .style-image {
+        height: 180px;
+    }
+
+    .style-info {
+        padding: 12px;
+    }
+
+    .style-info h4 {
+        font-size: 16px;
+    }
+
+    .style-desc {
+        font-size: 13px;
+    }
+
+    .style-price {
+        font-size: 14px;
+        padding: 6px 12px;
+    }
+
+    .addon-item {
+        padding: 12px;
+    }
+
+    .addon-info h4 {
+        font-size: 15px;
+    }
+
+    .addon-info p {
+        font-size: 12px;
+    }
+
+    .addon-price {
+        font-size: 15px;
+        padding: 7px 14px;
+    }
+
+    .modal-footer {
+        padding: 15px;
+    }
+
+    .btn-book-modal {
+        padding: 14px;
+        font-size: 15px;
+    }
+
+    .loading-container,
+    .error-container,
+    .empty-container {
+        padding: 40px 15px;
+    }
+
+    .loading-container i,
+    .error-container i,
+    .empty-container i {
+        font-size: 40px;
+    }
+
+    .btn-retry {
+        padding: 10px 25px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 360px) {
+    .page-header h1 {
+        font-size: 24px;
+    }
+
+    .page-header p {
+        font-size: 13px;
+    }
+
+    .service-icon {
+        padding: 20px;
+        font-size: 40px;
+    }
+
+    .service-content h3 {
+        font-size: 18px;
+    }
+
+    .modal-header h2 {
+        font-size: 20px;
+    }
+
+    .modal-section h3 {
+        font-size: 16px;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .service-card:hover {
+        transform: translateY(-10px);
+    }
+
+    .btn-book:hover,
+    .btn-view:hover,
+    .btn-book-modal:hover {
+        transform: translateY(-2px);
+    }
+
+    .style-card:hover {
+        transform: translateY(-5px);
+    }
+}
+
+@media (hover: none) {
+    .service-card:hover {
+        transform: none;
+    }
+
+    .btn-book:active,
+    .btn-view:active,
+    .btn-book-modal:active {
+        transform: scale(0.98);
     }
 }

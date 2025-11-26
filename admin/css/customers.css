@@ -62,7 +62,6 @@ body {
     z-index: 899;
 }
 
-/* Page Header */
 .page-header {
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(20px);
@@ -90,7 +89,6 @@ body {
     font-weight: 800;
 }
 
-/* Statistics */
 .stats-row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -116,7 +114,6 @@ body {
     font-weight: 500;
 }
 
-/* Search Bar */
 .search-bar {
     background: white;
     padding: 20px;
@@ -148,13 +145,11 @@ body {
     color: #9ca3af;
 }
 
-/* Customers Grid */
 .customers-grid {
     display: block;
     width: 100%;
 }
 
-/* Table Wrapper for Scroll */
 .table-wrapper {
     background: white;
     border-radius: 16px;
@@ -163,7 +158,6 @@ body {
     -webkit-overflow-scrolling: touch;
 }
 
-/* Customers Table */
 .customers-table {
     width: 100%;
     border-collapse: collapse;
@@ -203,7 +197,6 @@ body {
     vertical-align: middle;
 }
 
-/* Customer Name Cell */
 .customer-name-cell {
     display: flex;
     align-items: center;
@@ -232,7 +225,6 @@ body {
     font-size: 0.9rem;
 }
 
-/* Badges */
 .vip-badge {
     display: inline-flex;
     align-items: center;
@@ -258,7 +250,6 @@ body {
     font-weight: 600;
 }
 
-/* Pets Cell */
 .pets-cell {
     display: flex;
     flex-wrap: wrap;
@@ -287,7 +278,6 @@ body {
     font-weight: 500;
 }
 
-/* Visits Badge */
 .visits-badge {
     display: inline-block;
     background: linear-gradient(135deg, #667eea, #764ba2);
@@ -298,7 +288,6 @@ body {
     font-size: 0.85rem;
 }
 
-/* Action Buttons */
 .action-buttons {
     display: flex;
     gap: 6px;
@@ -327,7 +316,6 @@ body {
     box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
 }
 
-/* Empty State */
 .empty-state {
     text-align: center;
     padding: 80px 40px;
@@ -353,7 +341,6 @@ body {
     font-size: 1.1rem;
 }
 
-/* Modal Styles */
 .modal {
     display: none;
     position: fixed;
@@ -411,7 +398,6 @@ body {
     opacity: 0.7;
 }
 
-/* Customer Details Container */
 .customer-details-container {
     padding: 30px;
 }
@@ -459,7 +445,6 @@ body {
     font-size: 1rem;
 }
 
-/* Pets List View */
 .pets-list-view {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -498,7 +483,6 @@ body {
     margin: 3px 0;
 }
 
-/* Appointments List View */
 .appointments-list-view {
     display: flex;
     flex-direction: column;
@@ -561,7 +545,6 @@ body {
     padding: 20px;
 }
 
-/* Modal Footer */
 .modal-footer {
     display: flex;
     justify-content: flex-end;
@@ -593,109 +576,6 @@ body {
     transform: translateY(-2px);
 }
 
-/* Responsive Design */
-@media (max-width: 1024px) {
-    .detail-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-    
-    .pets-list-view {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 768px) {
-    .mobile-menu-toggle {
-        display: block !important;
-    }
-
-    .admin-container iframe {
-        transform: translateX(-100%);
-        transition: transform 0.3s ease;
-        z-index: 1000;
-    }
-
-    .admin-container iframe.active {
-        transform: translateX(0);
-    }
-
-    .sidebar-overlay.active {
-        display: block;
-    }
-
-    .main-content {
-        margin-left: 0;
-        width: 100%;
-        padding: 100px 20px 20px;
-    }
-
-    .page-header h1 {
-        font-size: 2rem;
-    }
-
-    .stats-row {
-        grid-template-columns: repeat(2, 1fr);
-    }
-    
-    /* Keep Table Spreadsheet Style on Mobile */
-    .table-wrapper {
-        border-radius: 12px;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-    
-    .customers-table {
-        min-width: 900px;
-        font-size: 0.8rem;
-    }
-    
-    .customers-table thead th {
-        padding: 12px 10px;
-        font-size: 0.75rem;
-    }
-    
-    .customers-table tbody td {
-        padding: 10px;
-    }
-    
-    .customer-avatar-small {
-        width: 32px;
-        height: 32px;
-        font-size: 0.75rem;
-    }
-    
-    .customer-name-cell strong {
-        font-size: 0.85rem;
-    }
-    
-    .btn-icon {
-        width: 30px;
-        height: 30px;
-        font-size: 0.75rem;
-    }
-    
-    /* Modal Responsive */
-    .modal-content {
-        width: 95%;
-        margin: 5% auto;
-    }
-    
-    .customer-details-container {
-        padding: 20px;
-    }
-    
-    .detail-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .appointment-card-view {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-}
-
-
 .logout-modal {
     position: fixed;
     top: 0;
@@ -721,7 +601,7 @@ body {
     backdrop-filter: blur(5px);
 }
 
-.modal-content {
+.logout-modal .modal-content {
     position: relative;
     background: white;
     max-width: 450px;
@@ -756,13 +636,13 @@ body {
     color: white;
 }
 
-.modal-content h2 {
+.logout-modal .modal-content h2 {
     color: #2d1b4e;
     margin-bottom: 10px;
     font-size: 1.8rem;
 }
 
-.modal-content p {
+.logout-modal .modal-content p {
     color: #6b7280;
     margin-bottom: 30px;
     font-size: 1rem;
@@ -825,9 +705,339 @@ body {
     to { transform: rotate(360deg); }
 }
 
-@media (max-width: 768px) {
-    .modal-content {
-        margin: 20% 20px;
+@media (max-width: 1024px) {
+    .main-content {
         padding: 30px 20px;
+    }
+
+    .page-header {
+        padding: 30px 20px;
+    }
+
+    .detail-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .pets-list-view {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-row {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .mobile-menu-toggle {
+        display: block !important;
+    }
+
+    .admin-container iframe {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        z-index: 1000;
+    }
+
+    .admin-container iframe.active {
+        transform: translateX(0);
+    }
+
+    .sidebar-overlay.active {
+        display: block;
+    }
+
+    .main-content {
+        margin-left: 0;
+        width: 100%;
+        padding: 20px 15px;
+        padding-top: 80px;
+    }
+
+    .page-header {
+        padding: 25px 20px;
+        margin-bottom: 20px;
+    }
+
+    .page-header h1 {
+        font-size: 1.75rem;
+    }
+
+    .header-top p {
+        font-size: 0.9rem !important;
+    }
+
+    .stats-row {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
+
+    .stat-box {
+        padding: 15px 10px;
+    }
+
+    .stat-box h3 {
+        font-size: 1.5rem;
+    }
+
+    .stat-box p {
+        font-size: 0.75rem;
+    }
+
+    .search-bar {
+        padding: 15px;
+        gap: 10px;
+    }
+
+    .search-input {
+        padding: 10px 15px;
+        font-size: 0.9rem;
+    }
+
+    .search-bar i {
+        font-size: 1rem !important;
+    }
+    
+    .table-wrapper {
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+    }
+    
+    .customers-table {
+        min-width: 900px;
+        font-size: 0.8rem;
+    }
+    
+    .customers-table thead th {
+        padding: 12px 10px;
+        font-size: 0.7rem;
+    }
+    
+    .customers-table tbody td {
+        padding: 10px 8px;
+    }
+    
+    .customer-name-cell {
+        min-width: 160px;
+        gap: 8px;
+    }
+    
+    .customer-avatar-small {
+        width: 32px;
+        height: 32px;
+        font-size: 0.75rem;
+    }
+    
+    .customer-name-cell strong {
+        font-size: 0.85rem;
+    }
+
+    .pets-cell {
+        max-width: 200px;
+    }
+
+    .pet-badge, .more-pets {
+        font-size: 0.7rem;
+        padding: 3px 6px;
+    }
+
+    .visits-badge {
+        padding: 4px 10px;
+        font-size: 0.8rem;
+    }
+    
+    .btn-icon {
+        width: 30px;
+        height: 30px;
+        font-size: 0.75rem;
+    }
+
+    .empty-state {
+        padding: 50px 20px;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+        font-size: 1.4rem;
+    }
+
+    .empty-state p {
+        font-size: 0.95rem;
+    }
+    
+    .modal-content {
+        width: 95%;
+        max-width: 95%;
+        margin: 5% auto;
+        max-height: 85vh;
+    }
+
+    .modal-header {
+        padding: 20px 15px;
+    }
+
+    .modal-header h3 {
+        font-size: 1.1rem;
+    }
+
+    .close {
+        font-size: 24px;
+    }
+    
+    .customer-details-container {
+        padding: 20px 15px;
+    }
+
+    .details-section {
+        margin-bottom: 25px;
+        padding-bottom: 25px;
+    }
+
+    .details-section h4 {
+        font-size: 1rem;
+        margin-bottom: 15px;
+    }
+    
+    .detail-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .detail-item label {
+        font-size: 0.8rem;
+    }
+
+    .detail-item p {
+        font-size: 0.9rem;
+    }
+
+    .pets-list-view {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .pet-card-view {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .pet-icon {
+        font-size: 1.75rem;
+    }
+
+    .pet-info h5 {
+        font-size: 0.95rem;
+    }
+
+    .pet-info p {
+        font-size: 0.8rem;
+    }
+    
+    .appointment-card-view {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .apt-date {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+        min-width: 80px;
+    }
+
+    .apt-details strong {
+        font-size: 0.9rem;
+    }
+
+    .apt-details p {
+        font-size: 0.8rem;
+    }
+
+    .status-badge {
+        font-size: 0.65rem;
+        padding: 3px 10px;
+    }
+
+    .modal-footer {
+        padding: 15px;
+        gap: 10px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+    }
+
+    .logout-modal .modal-content {
+        margin: 20% 15px;
+        padding: 30px 20px;
+        max-width: calc(100% - 30px);
+    }
+
+    .modal-icon {
+        width: 70px;
+        height: 70px;
+        margin-bottom: 15px;
+    }
+
+    .logout-modal .modal-content h2 {
+        font-size: 1.5rem;
+    }
+
+    .logout-modal .modal-content p {
+        font-size: 0.95rem;
+        margin-bottom: 25px;
+    }
+
+    .modal-actions {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .btn-cancel, .btn-confirm {
+        width: 100%;
+        padding: 12px 20px;
+        font-size: 0.95rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-content {
+        padding: 15px 10px;
+        padding-top: 70px;
+    }
+
+    .page-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .stats-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .stat-box h3 {
+        font-size: 1.75rem;
+    }
+
+    .customers-table {
+        font-size: 0.75rem;
+    }
+
+    .customer-name-cell {
+        min-width: 140px;
+    }
+
+    .modal-content {
+        margin: 3% auto;
+    }
+
+    .customer-details-container {
+        padding: 15px;
     }
 }

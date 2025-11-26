@@ -283,13 +283,13 @@ async function handleGoogleSignIn(response) {
       
       showStyledNotification('✅ Successfully signed in with Google!', 'success');
       
-      setTimeout(() => {
-        if (data.user.userType === 'admin') {
-          window.location.href = 'admin/admin_dashboard.html';
-        } else {
-          window.location.href = 'user/user_dashboard.html';
-        }
-      }, 1000);
+setTimeout(() => {
+  if (data.user.userType === 'admin') {
+    window.location.href = '/admin/admin_dashboard.html';
+  } else {
+    window.location.href = '/user/user_dashboard.html';
+  }
+}, 1000);
       
     } else {
       showStyledNotification(data.message || '❌ Google sign-in failed', 'error');
@@ -559,13 +559,13 @@ if (loginForm) {
         
         showSuccess('loginSuccess', data.message || 'Login successful!');
         
-        setTimeout(() => {
-          if (data.user.userType === 'admin') {
-            window.location.href = 'admin/admin_dashboard.html';
-          } else {
-            window.location.href = 'user/user_dashboard.html';
-          }
-        }, 1000);
+setTimeout(() => {
+  if (data.user.userType === 'admin') {
+    window.location.href = '/admin/admin_dashboard.html';
+  } else {
+    window.location.href = '/user/user_dashboard.html';
+  }
+}, 1000);
         
       } else {
         showError('loginError', data.message || 'Login failed. Please try again.');

@@ -84,6 +84,9 @@ app.get('/api/dashboard/stats', async (req, res) => {
 
 app.use(express.static('public'));
 
+app.use('/admin', express.static(path.join(__dirname, 'admin')));
+app.use('/user', express.static(path.join(__dirname, 'user')));
+
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
